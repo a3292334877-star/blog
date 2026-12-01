@@ -47,7 +47,8 @@
           :step="SIZE_STEP"
           aria-label="看板娘大小"
           :aria-valuetext="`${sizePercent}%`"
-          @input="applyWidgetSize()"
+          @input="applyWidgetSize(false)"
+          @change="applyWidgetSize()"
         >
         <button
           class="live2d-size-step live2d-size-plus"
@@ -94,6 +95,9 @@ const desktopEligible = ref(false)
 const sizePercent = ref(DEFAULT_SIZE)
 const controlBottom = computed(() => Math.round(BASE_HEIGHT * sizePercent.value / 100 - 14))
 let sizeApplyFrame: number | null = null
+// 防止连点“显示看板娘”时重复注入脚本、重复初始化 WebGL 上下文
+let loadingWidget = false
+let disposed = false
 
 declare global {
   interface Window {
@@ -209,12 +213,15 @@ function shouldLoad(): boolean {
 }
 
 async function loadWidget(): Promise<void> {
-  if (disabled.value || loaded.value) return
+  if (disabled.value || loaded.value || loadingWidget) return
+  loadingWidget = true
   try {
     await loadResources()
-    initWidget()
+    if (!disabled.value && !disposed) initWidget()
   } catch (e) {
     console.error('Live2D load failed:', e)
+  } finally {
+    loadingWidget = false
   }
 }
 
@@ -248,6 +255,7 @@ function restoreWidget(): void {
 }
 
 onMounted(() => {
+  disposed = false
   sizePercent.value = readStoredSize()
   desktopEligible.value = shouldLoad()
   disabled.value = localStorage.getItem(STORAGE_KEY) === '1'
@@ -255,6 +263,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  disposed = true
   if (sizeApplyFrame !== null) cancelAnimationFrame(sizeApplyFrame)
 })
 </script>

@@ -3,7 +3,7 @@
     <!-- 顶部概览与统计 -->
     <div class="timeline-header-card">
       <div class="author-badge-row">
-        <div class="avatar-ring">
+        <div class="avatar-ring" aria-hidden="true">
           <span class="avatar-icon">🌸</span>
         </div>
         <div class="author-info">
@@ -19,8 +19,10 @@
       <div class="filter-bar">
         <div class="year-filters">
           <button
+            type="button"
             class="filter-chip"
             :class="{ active: selectedYear === 'all' }"
+            :aria-pressed="selectedYear === 'all'"
             @click="selectedYear = 'all'"
           >
             全部
@@ -28,8 +30,10 @@
           <button
             v-for="y in years"
             :key="y"
+            type="button"
             class="filter-chip"
             :class="{ active: selectedYear === y }"
+            :aria-pressed="selectedYear === y"
             @click="selectedYear = y"
           >
             {{ y }} 年
@@ -92,7 +96,7 @@
       </div>
 
       <div v-if="groupedShuoshuo.length === 0" class="empty-state">
-        <span class="empty-emoji">🍃</span>
+        <span class="empty-emoji" aria-hidden="true">🍃</span>
         <p>没有找到相关碎碎念哦~</p>
       </div>
     </div>

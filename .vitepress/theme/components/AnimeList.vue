@@ -6,19 +6,20 @@
         <button
           v-for="tab in tabs"
           :key="tab.id"
+          type="button"
           class="tab-btn"
           :class="{ active: currentTab === tab.id }"
           :aria-pressed="currentTab === tab.id"
           @click="currentTab = tab.id"
         >
-          <span class="tab-icon">{{ tab.icon }}</span>
+          <span class="tab-icon" aria-hidden="true">{{ tab.icon }}</span>
           <span class="tab-label">{{ tab.label }}</span>
-          <span class="tab-count">{{ getCount(tab.id) }}</span>
+          <span class="tab-count">{{ tabCounts[tab.id] ?? 0 }}</span>
         </button>
       </div>
 
       <div class="search-box">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon" aria-hidden="true">🔍</span>
         <input
           v-model="searchQuery"
           type="text"
@@ -43,8 +44,8 @@
             <h3 class="card-title">{{ anime.name }}</h3>
             <span class="year-badge">{{ anime.year }}</span>
           </div>
-          <div class="stars-badge" :title="'评分: ' + anime.rating + ' 星'">
-            <span class="star" v-for="n in anime.rating" :key="n">★</span>
+          <div class="stars-badge" role="img" :aria-label="'评分: ' + anime.rating + ' 星'" :title="'评分: ' + anime.rating + ' 星'">
+            <span class="star" aria-hidden="true" v-for="n in anime.rating" :key="n">★</span>
           </div>
         </div>
 
@@ -61,7 +62,7 @@
 
     <!-- 空状态 -->
     <div v-if="filteredList.length === 0" class="empty-state">
-      <div class="empty-icon">🌸</div>
+      <div class="empty-icon" aria-hidden="true">🌸</div>
       <p>没有找到匹配的番剧，换个关键词试试吧~</p>
     </div>
   </div>
@@ -83,13 +84,18 @@ const tabs = [
 const currentTab = ref('all')
 const searchQuery = ref('')
 
-function getCount(tabId: string): number {
-  if (tabId === 'all') return animeList.length
-  if (tabId === 'kyoani') return animeList.filter((a) => a.isKyoAni).length
-  return animeList.filter((a) => a.rating === parseInt(tabId, 10)).length
-}
+// 每个 tab 的计数只需算一次（tab 集合与数据都是静态的），避免模板里反复全量过滤。
+const tabCounts = computed<Record<string, number>>(() => {
+  const counts: Record<string, number> = { all: animeList.length, kyoani: 0, 3: 0, 4: 0, 5: 0 }
+  for (const a of animeList) {
+    if (a.isKyoAni) counts.kyoani += 1
+    if (a.rating >= 1 && a.rating <= 5) counts[String(a.rating)] = (counts[String(a.rating)] ?? 0) + 1
+  }
+  return counts
+})
 
 const filteredList = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
   return animeList.filter((item) => {
     // 标签筛选
     if (currentTab.value === '5' && item.rating !== 5) return false
@@ -98,12 +104,11 @@ const filteredList = computed(() => {
     if (currentTab.value === 'kyoani' && !item.isKyoAni) return false
 
     // 关键词搜索
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase()
-      const matchName = item.name.toLowerCase().includes(q)
-      const matchRemark = item.remark.toLowerCase().includes(q)
-      const matchYear = item.year.toString().includes(q)
-      const matchTags = item.tags.some((t) => t.toLowerCase().includes(q))
+    if (query) {
+      const matchName = item.name.toLowerCase().includes(query)
+      const matchRemark = item.remark.toLowerCase().includes(query)
+      const matchYear = item.year.toString().includes(query)
+      const matchTags = item.tags.some((t) => t.toLowerCase().includes(query))
       if (!matchName && !matchRemark && !matchYear && !matchTags) return false
     }
 

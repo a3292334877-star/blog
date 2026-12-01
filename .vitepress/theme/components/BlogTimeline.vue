@@ -1,7 +1,7 @@
 <template>
   <section class="timeline-section">
     <h2 class="section-heading">
-      <span class="icon">📅</span> {{ title }}
+      <span class="icon" aria-hidden="true">📅</span> {{ title }}
       <a v-if="showMore" class="section-more" :href="resolveSitePath('/posts/')">全部文章 →</a>
     </h2>
 
@@ -19,7 +19,7 @@
             <span class="mline"></span>
           </div>
           <a :href="resolveSitePath(p.href)" class="card">
-            <time class="date">{{ fmtShort(p.create) }}</time>
+            <time class="date" :datetime="new Date(p.create).toISOString()">{{ fmtShort(p.create) }}</time>
             <span class="title">{{ p.title }}</span>
             <span class="tags" v-if="p.tags?.length">
               <span v-for="t in p.tags.slice(0, 3)" :key="t" class="tag">{{ t }}</span>

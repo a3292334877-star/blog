@@ -1,7 +1,7 @@
 <template>
-  <section class="home-preview projects-preview">
+  <section class="home-preview projects-preview" aria-label="我的项目">
     <h2 class="section-heading">
-      <span class="icon">🚀</span> 我的项目
+      <span class="icon" aria-hidden="true">🚀</span> 我的项目
       <a :href="resolveSitePath('projects/')" class="more-link">全部 →</a>
     </h2>
 
@@ -16,7 +16,7 @@
         <div class="project-cover" v-if="p.cover">
           <img :src="resolveSitePath(p.cover)" :alt="p.title" loading="lazy" decoding="async" />
         </div>
-        <div class="project-cover project-cover--placeholder" v-else>
+        <div class="project-cover project-cover--placeholder" v-else aria-hidden="true">
           <span>📦</span>
         </div>
         <div class="project-body">

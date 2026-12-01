@@ -53,6 +53,11 @@ defineProps<{ num: string | number; title?: string }>()
   color: var(--vp-c-text-1);
 }
 
+/* 步骤编号徽标在浅色底上用白字，暗色下改用深底浅字以保证对比度 */
+.dark .step-number {
+  color: #1a1620;
+}
+
 .step-content p {
   margin: 0 !important;
   font-size: 14.5px;

@@ -1,4 +1,5 @@
-const CACHE = "qingyi-static-v3";
+// 缓存版本随发布提升：activate 时清掉旧缓存，保证静态资源及时更新。
+const CACHE = "qingyi-static-v4";
 const SHELL = [
   "/translate/",
   "/translate/index.html",
@@ -10,9 +11,17 @@ const SHELL = [
   "/translate/icons/icon-maskable-512.png",
   "/translate/icons/apple-touch-icon.png"
 ];
+const CORE_SHELL = SHELL.filter((url) => !url.includes("/icons/"));
+const OPTIONAL_ASSETS = SHELL.filter((url) => url.includes("/icons/"));
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+  // 核心外壳原子缓存，保证离线页面结构与脚本完整；图标等非核心资源允许单独容错。
+  event.waitUntil(
+    caches.open(CACHE).then(async (cache) => {
+      await cache.addAll(CORE_SHELL);
+      await Promise.all(OPTIONAL_ASSETS.map((url) => cache.add(url).catch(() => {})));
+    })
+  );
   self.skipWaiting();
 });
 
@@ -28,6 +37,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  // 网络优先：在线时拿到最新版本并顺手回填缓存；
+  // 离线时回退到缓存，仅页面导航请求兜底到应用外壳。
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -37,6 +49,12 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/translate/")))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") return caches.match("/translate/");
+          return Response.error();
+        })
+      )
   );
 });

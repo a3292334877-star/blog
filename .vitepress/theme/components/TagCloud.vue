@@ -23,7 +23,7 @@
         <span class="link-title">{{ p.title }}</span>
         <span class="link-meta">
           <span class="link-reading">{{ p.readingTime }} 分钟</span>
-          <time>{{ fmt(p.create) }}</time>
+          <time :datetime="new Date(p.create).toISOString()">{{ fmt(p.create) }}</time>
         </span>
       </a>
     </div>
@@ -36,7 +36,7 @@
           <span class="link-title">{{ p.title }}</span>
           <span class="link-meta">
             <span class="link-reading">{{ p.readingTime }} 分钟</span>
-            <time>{{ fmt(p.create) }}</time>
+            <time :datetime="new Date(p.create).toISOString()">{{ fmt(p.create) }}</time>
           </span>
         </a>
       </div>

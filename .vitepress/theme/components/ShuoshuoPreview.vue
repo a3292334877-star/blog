@@ -1,7 +1,7 @@
 <template>
-  <section class="home-preview shuoshuo-preview">
+  <section class="home-preview shuoshuo-preview" aria-label="碎碎念">
     <h2 class="section-heading">
-      <span class="icon">💬</span> 碎碎念
+      <span class="icon" aria-hidden="true">💬</span> 碎碎念
       <a :href="resolveSitePath('shuoshuo/')" class="more-link">全部 →</a>
     </h2>
 

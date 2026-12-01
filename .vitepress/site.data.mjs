@@ -21,7 +21,7 @@ export default {
     let totalWords = 0
     for (const p of posts) {
       const text = p.content
-      const cjk = (text.match(/[一-鿿㐀-䶿]/g) || []).length
+      const cjk = (text.match(/[㐀-䶿一-鿿]/g) || []).length
       const eng = (text.match(/[a-zA-Z]+/g) || []).length
       totalWords += cjk + eng
     }

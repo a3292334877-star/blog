@@ -37,6 +37,13 @@ withDefaults(
   gap: 6px;
 }
 
+/* summary 原生可回车/空格展开，此处仅补足清晰可见的键盘焦点环 */
+.example-details > summary:focus-visible {
+  outline: 3px solid var(--vp-c-brand-1);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
 .example-details > summary:hover {
   text-decoration: underline;
 }

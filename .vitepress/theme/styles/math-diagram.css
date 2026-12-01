@@ -20,7 +20,8 @@
 .math-diagram-container svg {
   --dg-axis: #94a3b8;
   --dg-label: #64748b;
-  --dg-card-bg: #ffffff;
+  /* 浅色页面底色为近白，卡片用 --vp-c-bg-elv 才能显出层次 */
+  --dg-card-bg: var(--vp-c-bg-elv);
   --dg-pink: #e11d48;
   --dg-amber: #f59e0b;
   --dg-title-a: #9f1239;
@@ -32,6 +33,8 @@
   --dg-c5: #1d4ed8;
 }
 
+/* 限定在容器作用域内，避免裸 .dark 选择器全局泄漏 */
+.math-diagram-container.dark svg,
 .dark .math-diagram-container svg {
   --dg-axis: #64748b;
   --dg-label: #94a3b8;

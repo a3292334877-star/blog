@@ -4,7 +4,7 @@ import '../styles/math-diagram.css'
 
 <template>
   <div class="math-diagram-container">
-    <svg viewBox="0 0 680 300" role="img" aria-label="微分方程 y' + xy = 0 的积分曲线族" style="width: 100%; max-width: 660px; height: auto;">
+    <svg viewBox="0 0 680 300" role="img" aria-label="微分方程 y' + xy = 0 的积分曲线族" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 660px; height: auto;">
       <!-- 坐标轴 -->
       <line x1="60" y1="150" x2="620" y2="150" style="stroke: var(--dg-axis);" stroke-width="1.8" />
       <line x1="340" y1="280" x2="340" y2="20" style="stroke: var(--dg-axis);" stroke-width="1.8" />

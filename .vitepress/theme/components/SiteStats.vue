@@ -1,7 +1,7 @@
 <template>
   <section ref="statsSection" class="site-stats">
     <h2 class="section-heading">
-      <span class="icon">📊</span> 站点统计
+      <span class="icon" aria-hidden="true">📊</span> 站点统计
     </h2>
 
     <div class="stats-grid">

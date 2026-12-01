@@ -19,8 +19,8 @@ const SITE = {
 const DIST = path.join(process.cwd(), '.vitepress/dist')
 const POST_DIR = path.join(process.cwd(), 'posts')
 
-function escapeXml(s) {
-  return s
+function escapeXml(value) {
+  return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -90,6 +90,7 @@ function main() {
   ${items}
 </feed>`
 
+  fs.mkdirSync(DIST, { recursive: true })
   fs.writeFileSync(path.join(DIST, 'feed.xml'), feed)
   console.log(`  ✓ RSS feed generated (${posts.length} posts)`)
 }

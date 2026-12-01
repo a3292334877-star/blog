@@ -128,12 +128,56 @@ function tokenizeSearchText(text: string): string[] {
  * 它们几乎出现在每个段落或题干中，却无法区分结果；查询时同样会被忽略。
  * 日语假名助词和 3 位以上数字（年份、状态码等）不在此列，保留可检索性。
  *
+ * 另外过滤两类低信息词：
+ * - 高频双字虚词（可以、需要、一个……）：遍布题干与正文，无法区分结果；
+ * - 孤立单字母 a/b/d……z（保留 c，用于检索 C 语言）：多为选项编号或变量名。
+ *
  * 此函数会被 VitePress 序列化到客户端，因此必须保持自包含。
  */
 function processSearchTerm(term: string): string | null {
-  return /^(?:的|了|与|和|及|或|是|在|从|到|为|对|把|被|将|让|也|就|都|而|并|则|等|着|之|其|这|那|个|吗|呢|吧|啊|呀|地|得|又|再|还|很|即|且|但|若|如|因|所|以|于|此|些|_+|\d{1,2}(?:[.,:/-]\d+)*)$/.test(term)
+  return /^(?:的|了|与|和|及|或|是|在|从|到|为|对|把|被|将|让|也|就|都|而|并|则|等|着|之|其|这|那|个|吗|呢|吧|啊|呀|地|得|又|再|还|很|即|且|但|若|如|因|所|以|于|此|些|_+|\d{1,2}(?:[.,:/-]\d+)*|我们|你们|什么|这个|那个|一个|如果|时候|没有|自己|他们|所以|因为|但是|就是|或者|以及|还有|可以|知道|使用|进行|通过|应该|需要|能够|出现|不同|[a-bd-z])$/.test(term)
     ? null
     : term
+}
+
+/**
+ * 按 VitePress 默认逻辑把渲染后的 HTML 切分搜索小节，
+ * 但存储的面包屑（titles）只保留最顶层的父标题：
+ * 深层标题几乎全部与子小节自身的标题重复出现在索引里，
+ * 保留全部层级会让 storedFields 随层级数线性膨胀。
+ */
+function* splitPageIntoSectionsCapped(_file: string, html: string): Generator<{
+  anchor: string
+  titles: string[]
+  text: string
+}> {
+  const headingRegex = /<h(\d*).*?>(.*?<a.*? href="#.*?".*?>.*?<\/a>)<\/h\1>/gi
+  const headingContentRegex = /(.*?)<a.*? href="#(.*?)".*?>.*?<\/a>/i
+  const result = html.split(headingRegex)
+  result.shift()
+  let parentTitles: string[] = []
+  for (let i = 0; i < result.length; i += 3) {
+    const level = parseInt(result[i]) - 1
+    const heading = result[i + 1]
+    const headingResult = headingContentRegex.exec(heading)
+    const title = (headingResult?.[1] ?? '').replace(/<[^>]*>/g, '').trim()
+    const anchor = headingResult?.[2] ?? ''
+    const content = result[i + 2]
+    if (!title || !content) continue
+    let titles = parentTitles.slice(0, level)
+    titles[level] = title
+    titles = titles.filter(Boolean)
+    yield {
+      anchor,
+      titles: titles.length > 1 ? [titles[0], titles.at(-1)!] : titles,
+      text: content.replace(/<[^>]*>/g, ''),
+    }
+    if (level === 0) {
+      parentTitles = [title]
+    } else {
+      parentTitles[level] = title
+    }
+  }
 }
 
 const posts = loadPosts(path.join(process.cwd(), 'posts'))
@@ -310,17 +354,26 @@ export default defineConfig({
             env,
           )
           // 兜底剔除残余代码块（如缩进代码块）与 KaTeX MathML，避免无关源码/公式符号膨胀搜索索引。
+          // 同时把 HTML 转义实体（&quot;、&lt; 等）替换为空格，避免它们成为独立 token。
           return html
             .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/g, '')
             .replace(/<span class="lang">[^<]*<\/span>/g, '')
             .replace(/<math\b[^>]*>[\s\S]*?<\/math>/g, ' ')
             .replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '')
+            .replace(/&(?:quot|lt|gt|amp|#39);/g, ' ')
         },
         miniSearch: {
+          // 只索引小节标题与正文：父级标题（titles）在小节标题里几乎必然重复出现，
+          // 单独建索引只会让每个词条多出一份 postings，却换不来更多有效命中。
+          // 面包屑仍通过 storeFields 展示（见 splitPageIntoSectionsCapped，只保留顶层父标题）。
+          // VitePress 的类型定义没有暴露 fields，但运行时会原样透传给 MiniSearch 构造器，
+          // 客户端 loadJSON 同样合并该配置，因此这里断言为 MiniSearch 的完整 Options。
+          _splitIntoSections: splitPageIntoSectionsCapped,
           options: {
+            fields: ['title', 'text'],
             tokenize: tokenizeSearchText,
             processTerm: processSearchTerm,
-          },
+          } as unknown as import('minisearch').Options,
           searchOptions: {
             combineWith: 'AND',
           },

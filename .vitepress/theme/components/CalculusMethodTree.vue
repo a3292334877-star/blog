@@ -4,7 +4,7 @@ import '../styles/math-diagram.css'
 
 <template>
   <div class="math-diagram-container">
-    <svg viewBox="0 0 760 310" role="img" aria-label="不定积分方法选择决策图" style="width: 100%; max-width: 720px; height: auto;">
+    <svg viewBox="0 0 760 310" role="img" aria-label="不定积分方法选择决策图" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 720px; height: auto;">
       <defs>
         <linearGradient id="calc-tree-blue" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.92" />

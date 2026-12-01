@@ -10,6 +10,7 @@ import { SITE } from './site.constants.mjs'
 
 const dist = path.join(process.cwd(), '.vitepress/dist')
 
+fs.mkdirSync(dist, { recursive: true })
 fs.writeFileSync(
   path.join(dist, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE.origin}/sitemap.xml\n`,

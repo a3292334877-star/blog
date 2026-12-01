@@ -3,41 +3,94 @@
  *
  * 之前页面上的“更新于”直接复用发布日期，看起来永远是同一天；
  * 这里改用真实的提交时间，没有 Git 环境（例如下载的压缩包）时返回 null，
- * 由调用方决定不显示该字段。结果按文件路径缓存，避免重复调用 git。
+ * 由调用方决定不显示该字段。
+ *
+ * Windows 上 `git log` 每次启动都比较慢，因此把解析结果按 HEAD 提交与
+ * 工作区状态指纹缓存到 .vitepress/cache 下；源码与缓存同时不变时直接复用，
+ * 开发服务器重启 / 构建前置步骤就不需要再跑一次全量 git log。
+ * 未跟踪或有本地修改的文件依旧返回 null，由调用方回退到发布日期。
  */
 import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const CACHE_FILE = path.join(process.cwd(), '.vitepress', 'cache', 'git-last-updated.json')
+const MAX_LOG_BUFFER = 32 * 1024 * 1024
 
 let fileDatesCache = null
 
+function git(args) {
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: MAX_LOG_BUFFER,
+  })
+}
+
+/**
+ * 用 HEAD、工作区改动与未跟踪文件列表组成指纹：
+ * 任意一处变化都会让缓存失效，避免展示过期的“更新于”。
+ */
+function currentFingerprint() {
+  const head = git(['rev-parse', 'HEAD']).trim()
+  const dirty = git(['status', '--porcelain=v1', '--untracked-files=all'])
+  return { head, dirty }
+}
+
+function readCachedMap(fingerprint) {
+  try {
+    const cached = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8'))
+    if (cached?.fingerprint?.head !== fingerprint.head) return null
+    if (cached?.fingerprint?.dirty !== fingerprint.dirty) return null
+    if (!cached.entries || typeof cached.entries !== 'object') return null
+    return new Map(Object.entries(cached.entries))
+  } catch {
+    return null
+  }
+}
+
+function writeCachedMap(fingerprint, map) {
+  try {
+    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true })
+    fs.writeFileSync(CACHE_FILE, JSON.stringify({ fingerprint, entries: Object.fromEntries(map) }))
+  } catch {
+    // 缓存写不进去只影响下次启动速度，不影响正确性
+  }
+}
+
+function computeGitFileDates() {
+  const map = new Map()
+  const output = git(['log', '--format=__COMMIT__%cI', '--name-only'])
+  let currentDate = null
+  for (const rawLine of output.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line) continue
+    if (line.startsWith('__COMMIT__')) {
+      currentDate = line.slice('__COMMIT__'.length)
+    } else if (currentDate && !map.has(line)) {
+      map.set(line, currentDate)
+    }
+  }
+  return map
+}
+
 function loadGitFileDates() {
   if (fileDatesCache) return fileDatesCache
-  const map = new Map()
   try {
-    const output = execFileSync(
-      'git',
-      ['-c', 'core.quotePath=false', 'log', '--format=__COMMIT__%cI', '--name-only'],
-      {
-        cwd: process.cwd(),
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        maxBuffer: 16 * 1024 * 1024,
-      },
-    )
-    let currentDate = null
-    for (const rawLine of output.split(/\r?\n/)) {
-      const line = rawLine.trim()
-      if (!line) continue
-      if (line.startsWith('__COMMIT__')) {
-        currentDate = line.slice('__COMMIT__'.length)
-      } else if (currentDate && !map.has(line)) {
-        map.set(line, currentDate)
-      }
+    const fingerprint = currentFingerprint()
+    const cached = readCachedMap(fingerprint)
+    if (cached) {
+      fileDatesCache = cached
+    } else {
+      fileDatesCache = computeGitFileDates()
+      writeCachedMap(fingerprint, fileDatesCache)
     }
   } catch {
     // 非 Git 环境（如源码压缩包）保持空映射
+    fileDatesCache = new Map()
   }
-  fileDatesCache = map
-  return map
+  return fileDatesCache
 }
 
 export function gitLastUpdated(relativePath) {

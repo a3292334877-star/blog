@@ -24,6 +24,20 @@
   let showingFavorites = false;
   let toastTimer = 0;
 
+  function storageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (_) {}
+  }
+
   function initialize() {
     languages.forEach(([code, name], index) => {
       sourceSelect.add(new Option(name, code));
@@ -31,9 +45,12 @@
     });
     targetSelect.value = "en";
 
-    const savedTheme = localStorage.getItem(themeKey);
-    if (savedTheme === "dark" || (!savedTheme && matchMedia("(prefers-color-scheme: dark)").matches)) {
+    // 主题在 index.html 内联脚本里已按系统偏好恢复，这里只同步用户显式保存的选择。
+    const savedTheme = storageGet(themeKey);
+    if (savedTheme === "dark") {
       document.documentElement.classList.add("dark");
+    } else if (savedTheme === "light") {
+      document.documentElement.classList.remove("dark");
     }
 
     bindEvents();
@@ -267,13 +284,20 @@
       await navigator.clipboard.writeText(value);
       showToast("已复制");
     } catch (_) {
+      // clipboard API 可能被权限策略拒绝，回退到隐藏 textarea + execCommand。
       const input = document.createElement("textarea");
       input.value = value;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.opacity = "0";
       document.body.appendChild(input);
       input.select();
-      document.execCommand("copy");
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (_) {}
       input.remove();
-      showToast("已复制");
+      showToast(copied ? "已复制" : "复制失败，请手动选择复制");
     }
   }
 
@@ -309,7 +333,7 @@
 
   function readHistory() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      const parsed = JSON.parse(storageGet(historyKey) || "[]");
       return Array.isArray(parsed) ? parsed : [];
     } catch (_) {
       return [];
@@ -317,9 +341,7 @@
   }
 
   function saveHistory() {
-    try {
-      localStorage.setItem(historyKey, JSON.stringify(history));
-    } catch (_) {}
+    storageSet(historyKey, JSON.stringify(history));
   }
 
   function toggleCurrentFavorite() {
@@ -412,6 +434,8 @@
     showingFavorites = favorites;
     $("allHistoryButton").classList.toggle("active", !favorites);
     $("favoriteHistoryButton").classList.toggle("active", favorites);
+    $("allHistoryButton").setAttribute("aria-pressed", String(!favorites));
+    $("favoriteHistoryButton").setAttribute("aria-pressed", String(favorites));
     renderHistory();
   }
 
@@ -427,9 +451,7 @@
 
   function toggleTheme() {
     const dark = document.documentElement.classList.toggle("dark");
-    try {
-      localStorage.setItem(themeKey, dark ? "dark" : "light");
-    } catch (_) {}
+    storageSet(themeKey, dark ? "dark" : "light");
   }
 
   function showToast(message) {

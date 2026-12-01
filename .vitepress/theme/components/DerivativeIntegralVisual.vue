@@ -4,7 +4,7 @@ import '../styles/math-diagram.css'
 
 <template>
   <div class="math-diagram-container">
-    <svg viewBox="0 0 760 300" role="img" aria-label="导数切线斜率与定积分曲边梯形面积的几何对照" style="width: 100%; max-width: 720px; height: auto;">
+    <svg viewBox="0 0 760 300" role="img" aria-label="导数切线斜率与定积分曲边梯形面积的几何对照" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 720px; height: auto;">
       <!-- 面板标题 -->
       <text x="200" y="34" style="fill: var(--dg-label);" font-size="14" font-weight="bold" text-anchor="middle">① 导数：切线斜率</text>
       <text x="560" y="34" style="fill: var(--dg-label);" font-size="14" font-weight="bold" text-anchor="middle">② 定积分：曲边梯形面积</text>

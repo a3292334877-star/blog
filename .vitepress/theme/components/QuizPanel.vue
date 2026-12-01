@@ -1,10 +1,33 @@
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue'
+
+// details/summary 的 open 状态用于驱动提示箭头；SSR 阶段无 window，故仅在客户端读取。
+const open = ref(false)
+const detailsEl = ref<HTMLDetailsElement | null>(null)
+
+function syncOpen() {
+  if (detailsEl.value) open.value = detailsEl.value.open
+}
+
+onMounted(() => {
+  syncOpen()
+  detailsEl.value?.addEventListener('toggle', syncOpen)
+})
+
+onUnmounted(() => {
+  detailsEl.value?.removeEventListener('toggle', syncOpen)
+})
+</script>
+
 <template>
-  <details class="quiz-panel">
+  <details ref="detailsEl" class="quiz-panel">
     <summary>
-      <slot name="question" />
-      <span class="quiz-hint">点击查看解析 ▼</span>
+      <span class="quiz-question">
+        <slot name="question" />
+      </span>
+      <span class="quiz-hint" aria-hidden="true">{{ open ? '▲ 收起解析' : '▼ 点击查看解析' }}</span>
     </summary>
-    <div class="quiz-answer">
+    <div class="quiz-answer" aria-live="polite">
       <slot />
     </div>
   </details>
@@ -42,13 +65,15 @@
   line-height: 1.6;
 }
 
-.quiz-panel > summary > p {
-  margin: 0 !important;
+.quiz-question {
   flex: 1;
   font-size: 15px;
   font-weight: 600;
   color: var(--vp-c-text-1);
 }
+
+.quiz-question > :first-child { margin-top: 0 !important; }
+.quiz-question > :last-child { margin-bottom: 0 !important; }
 
 .quiz-hint {
   flex-shrink: 0;

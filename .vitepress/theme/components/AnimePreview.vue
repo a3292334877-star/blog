@@ -1,19 +1,20 @@
 <template>
-  <section class="home-preview anime-preview">
+  <section class="home-preview anime-preview" aria-label="最近追番">
     <h2 class="section-heading">
-      <span class="icon">🎬</span> 最近追番
+      <span class="icon" aria-hidden="true">🎬</span> 最近追番
       <a :href="resolveSitePath('anime/')" class="more-link">全部 →</a>
     </h2>
 
     <div class="anime-grid">
       <a
-        v-for="a in anime"
+        v-for="(a, i) in anime"
         :key="a.name"
         :href="resolveSitePath('anime/')"
         class="anime-card"
-        :style="{ animationDelay: indexDelay(a) }"
+        :aria-label="`${a.name}（${a.year}）`"
+        :style="{ animationDelay: i * 60 + 'ms' }"
       >
-        <div class="anime-rank">#{{ rank(a) }}</div>
+        <div class="anime-rank" aria-hidden="true">#{{ i + 1 }}</div>
         <div class="anime-info">
           <div class="anime-name">{{ a.name }}</div>
           <div class="anime-year">{{ a.year }}</div>
@@ -30,11 +31,6 @@ import { resolveSitePath } from '../utils'
 import { data } from '../../home.data.mjs'
 
 const anime = data.anime
-function rank(a: { name: string }) { return anime.findIndex(x => x.name === a.name) + 1 }
-function indexDelay(a: { name: string }) {
-  const i = anime.findIndex(x => x.name === a.name)
-  return i * 60 + 'ms'
-}
 </script>
 
 <style scoped>

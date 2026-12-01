@@ -13,7 +13,7 @@
 
         <p class="typewriter-line">
           <span class="sr-only">{{ mottos[0] }}</span>
-          <span aria-hidden="true">{{ displayedText }}<span class="typing-cursor">_</span></span>
+          <span aria-hidden="true"><span ref="typedEl" class="typing-text"></span><span class="typing-cursor">_</span></span>
         </p>
 
         <div class="hero-actions">
@@ -77,12 +77,17 @@ const badges = [
   { icon: '🌸', label: 'ACGN' },
 ]
 
-const displayedText = ref('')
+// 打字机文本直接写入 DOM，避免每 42~82ms 触发整棵 Hero 组件的重渲染。
+const typedEl = ref<HTMLElement | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
+
+function setTypedText(text: string) {
+  if (typedEl.value) typedEl.value.textContent = text
+}
 
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    displayedText.value = mottos[0]
+    setTypedText(mottos[0])
     return
   }
 
@@ -92,7 +97,7 @@ onMounted(() => {
 
   const tick = () => {
     const current = mottos[textIndex]
-    displayedText.value = current.slice(0, deleting ? charIndex - 1 : charIndex + 1)
+    setTypedText(current.slice(0, deleting ? charIndex - 1 : charIndex + 1))
     charIndex += deleting ? -1 : 1
 
     if (!deleting && charIndex === current.length) {

@@ -32,8 +32,10 @@
 .dark {
   --vp-c-bg: #1a1620;
   --vp-c-bg-alt: #221d2a;
-  --vp-c-bg-elv: #272130;
   --vp-c-bg-soft: #2c2536;
+  --vp-c-bg-elv: #251f2e;
+  --vp-c-divider: rgba(245, 184, 196, 0.12);
+  --vp-c-text-2: #c4bdcb;
   --sakura-light: rgba(245, 184, 196, 0.08);
   --sakura-pink: #c98a98;
   --accent-color: #ef8fa2;
@@ -44,8 +46,18 @@
 }
 
 /* ========== 全局 ========== */
+html {
+  scroll-padding-top: 80px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
   font-size: 16px;
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
   /* 微弱的斜线网格纹理，消除大块留白的空洞感 */
   background-image:
     linear-gradient(to right, rgba(245,184,196,0.04) 1px, transparent 1px),
@@ -79,8 +91,30 @@ body {
 }
 
 /* 代码块 */
-.vp-doc pre {
-  border-radius: 12px;
+.vp-doc {
+  line-height: 1.85;
+}
+.vp-doc > p,
+.vp-doc > ul,
+.vp-doc > ol { color: var(--vp-c-text-2); }
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4 {
+  font-family: var(--vp-font-family-title);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.vp-doc h2 {
+  margin-top: 2.25em;
+  padding-top: .7em;
+  border-top: 1px solid var(--vp-c-divider);
+}
+.vp-doc img { border-radius: var(--site-radius); }
+.vp-doc pre,
+.vp-doc div[class*='language-'] {
+  border: 1px solid color-mix(in srgb, var(--vp-c-divider) 72%, transparent);
+  box-shadow: var(--site-shadow-sm);
 }
 
 /* 引用块 */
@@ -100,6 +134,13 @@ body {
   background: rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--vp-c-divider) 72%, transparent);
+  box-shadow: 0 6px 30px rgba(70, 42, 50, 0.045);
+}
+
+.dark .VPNavBar,
+.dark .VPNavBar.has-sidebar {
+  background: rgba(26, 22, 32, 0.86) !important;
 }
 
 /* ========== 首页定制 ========== */
@@ -151,27 +192,32 @@ body {
 .home-main a {
   text-underline-offset: 3px;
 }
-.home-main .card,
-.home-main .project-card,
-.home-main .anime-card,
-.home-main .shuoshuo-card,
-.home-main .shuoshuo-item,
-.home-main .stat-card,
-.home-main .home-category {
+.home-main :is(.card, .project-card, .anime-card, .shuoshuo-item, .stat-card) {
   border-color: color-mix(in srgb, var(--sakura-pink) 42%, var(--vp-c-divider));
   box-shadow: 0 12px 32px rgba(93, 47, 59, .07);
-  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1),
+              box-shadow .28s cubic-bezier(.2, .8, .2, 1),
+              border-color .28s ease;
 }
 .home-main .card:hover,
 .home-main .project-card:hover,
 .home-main .anime-card:hover,
-.home-main .shuoshuo-card:hover,
-.home-main .shuoshuo-item:hover,
-.home-main .stat-card:hover,
-.home-main .home-category:hover {
+.home-main .stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(217, 122, 140, 0.45);
+  box-shadow: 0 12px 32px rgba(217, 122, 140, 0.16);
+}
+.home-main .shuoshuo-item:hover {
   transform: translateY(-4px);
   border-color: var(--sakura-deep);
   box-shadow: 0 18px 42px rgba(93, 47, 59, .13);
+}
+.dark .home-main .card:hover,
+.dark .home-main .project-card:hover,
+.dark .home-main .anime-card:hover,
+.dark .home-main .stat-card:hover {
+  border-color: rgba(239, 143, 162, 0.4);
+  box-shadow: 0 12px 32px rgba(239, 143, 162, 0.12);
 }
 
 /* ========== 文章页 ========== */
@@ -181,6 +227,13 @@ body {
   color: #fff;
   text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
   animation: banner-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--site-shadow-lg);
 }
 @keyframes banner-in {
   from { opacity: 0; transform: translateY(-12px); }
@@ -193,6 +246,7 @@ body {
   max-width: 800px;
   margin: 0 auto;
   line-height: 1.3;
+  font-family: var(--vp-font-family-title);
 }
 .doc-breadcrumb {
   max-width: 800px;
@@ -215,6 +269,7 @@ body {
   gap: 12px;
   font-size: 14px;
   opacity: 0.9;
+  align-items: center;
 }
 
 .doc-banner .doc-tags {
@@ -237,8 +292,27 @@ body {
   background: rgba(255,255,255,0.35);
 }
 
+.doc-type { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.2); }
+.doc-source, .doc-updated { opacity: .82; }
+
+/* 桌面端横幅：面包屑、标题和元信息作为整体严格居中 */
+
 @media (max-width: 768px) {
-  .doc-banner { padding: 64px 20px 28px; margin: 0 -20px 24px; }
+  .doc-banner {
+    padding: 64px 20px 28px;
+    margin: 0 -20px 24px;
+    min-height: 170px;
+    border-radius: 0 0 18px 18px;
+  }
+  .vp-doc { line-height: 1.78; }
+  .home-main > section:not(.home-hero)::before { top: 12px; right: 18px; font-size: 18px; }
+  .home-main .section-heading,
+  .home-main h2 { font-size: 1.45rem; }
+  .home-main .card:hover,
+  .home-main .project-card:hover,
+  .home-main .anime-card:hover,
+  .home-main .shuoshuo-item:hover,
+  .home-main .stat-card:hover { transform: none; }
   .doc-banner .doc-title { font-size: 24px; }
   .doc-breadcrumb-current,
   .doc-breadcrumb-current-separator {
@@ -249,17 +323,24 @@ body {
 /* ========== 页脚 ========== */
 .VPFooter {
   border-top: 1px solid var(--vp-c-divider);
+  background: color-mix(in srgb, var(--sakura-light) 32%, var(--vp-c-bg));
 }
 
 /* ========== 按钮 ========== */
 .VPButton.brand {
   background: var(--accent-solid) !important;
   border-color: var(--accent-solid) !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s, background-color .2s;
 }
 .VPButton.brand:hover {
   background: var(--accent-solid-hover) !important;
   border-color: var(--accent-solid-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(193, 63, 87, 0.35);
 }
+.VPButton.brand:active { transform: translateY(0); }
 
 /* ========== 文章增强 ========== */
 .vp-doc .steps {
@@ -281,22 +362,6 @@ body {
 }
 
 /* ========== 字体场景化：标题用衬线，正文用无衬线 ========== */
-/* 文章正文标题 */
-.vp-doc h1,
-.vp-doc h2,
-.vp-doc h3,
-.vp-doc h4 {
-  font-family: var(--vp-font-family-title);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-/* 文章页横幅标题 */
-.doc-banner .doc-title {
-  font-family: var(--vp-font-family-title);
-}
-
-/* 首页各 section heading */
 .section-heading,
 .blog-list-section h2,
 .timeline-section h2,
@@ -335,43 +400,6 @@ body {
   }
 }
 
-/* ========== 前端视觉系统 v2 ========== */
-html { scroll-padding-top: 80px; }
-
-body {
-  line-height: 1.7;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-.VPNavBar {
-  border-bottom: 1px solid color-mix(in srgb, var(--vp-c-divider) 72%, transparent);
-  box-shadow: 0 6px 30px rgba(70, 42, 50, 0.045);
-}
-
-.dark .VPNavBar,
-.dark .VPNavBar.has-sidebar {
-  background: rgba(26, 22, 32, 0.86) !important;
-}
-
-.vp-doc { line-height: 1.85; }
-.vp-doc > p,
-.vp-doc > ul,
-.vp-doc > ol { color: var(--vp-c-text-2); }
-
-.vp-doc h2 {
-  margin-top: 2.25em;
-  padding-top: .7em;
-  border-top: 1px solid var(--vp-c-divider);
-}
-
-.vp-doc img { border-radius: var(--site-radius); }
-.vp-doc pre,
-.vp-doc div[class*='language-'] {
-  border: 1px solid color-mix(in srgb, var(--vp-c-divider) 72%, transparent);
-  box-shadow: var(--site-shadow-sm);
-}
-
 /* 长公式在窄屏内横向滚动，避免撑宽整页 */
 .vp-doc .katex-block {
   max-width: 100%;
@@ -381,20 +409,6 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-.doc-banner {
-  min-height: 230px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: var(--site-shadow-lg);
-}
-.doc-banner .doc-meta { align-items: center; }
-.doc-type { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.2); }
-.doc-source, .doc-updated { opacity: .82; }
-
-/* 桌面端横幅：面包屑、标题和元信息作为整体严格居中 */
 @media (min-width: 769px) {
   .doc-banner {
     box-sizing: border-box;
@@ -436,28 +450,6 @@ body {
   .doc-banner .doc-tags { justify-content: center; }
 }
 
-.VPFooter {
-  background: color-mix(in srgb, var(--sakura-light) 32%, var(--vp-c-bg));
-}
-
-@media (max-width: 768px) {
-  .home-main > section:not(.home-hero)::before { top: 12px; right: 18px; font-size: 18px; }
-  .home-main .section-heading,
-  .home-main h2 { font-size: 1.45rem; }
-.home-main .card:hover,
-.home-main .project-card:hover,
-.home-main .anime-card:hover,
-.home-main .shuoshuo-card:hover,
-.home-main .shuoshuo-item:hover,
-.home-main .stat-card:hover,
-.home-main .home-category:hover { transform: none; }
-  .doc-banner {
-    min-height: 170px;
-    border-radius: 0 0 18px 18px;
-  }
-  .vp-doc { line-height: 1.78; }
-}
-
 /* 文章中心默认展示卡片，时间线按需展开，避免两份长列表同时占据页面 */
 .archive-panel {
   margin: 12px 0 36px;
@@ -466,7 +458,6 @@ body {
   background: color-mix(in srgb, var(--sakura-light) 38%, var(--vp-c-bg));
   overflow: hidden;
 }
-
 .archive-panel > summary {
   padding: 15px 18px;
   cursor: pointer;
@@ -474,18 +465,9 @@ body {
   font-weight: 700;
   user-select: none;
 }
-
-.archive-panel > summary:hover {
-  color: var(--accent-color);
-}
-
-.archive-panel[open] > summary {
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.archive-panel .timeline-section {
-  padding: 26px 22px 8px;
-}
+.archive-panel > summary:hover { color: var(--accent-color); }
+.archive-panel[open] > summary { border-bottom: 1px solid var(--vp-c-divider); }
+.archive-panel .timeline-section { padding: 26px 22px 8px; }
 
 @media (max-width: 600px) {
   .archive-panel .timeline-section { padding: 22px 14px 4px; }
@@ -507,52 +489,10 @@ body {
   }
 }
 
-
-/* ========== 樱花微光与深色夜樱质感增强 (v3) ========== */
-.dark {
-  --vp-c-bg-elv: #251f2e;
-  --vp-c-divider: rgba(245, 184, 196, 0.12);
-  --vp-c-text-2: #c4bdcb;
-}
-
-/* 优雅的平滑滚动与抗锯齿渲染 */
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* 卡片光影呼吸感 */
-.home-main .card,
-.home-main .project-card,
-.home-main .anime-card,
-.home-main .shuoshuo-card,
-.home-main .stat-card {
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-              box-shadow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-              border-color 0.28s ease;
-}
-
-.home-main .card:hover,
-.home-main .project-card:hover,
-.home-main .anime-card:hover,
-.home-main .stat-card:hover {
-  border-color: rgba(217, 122, 140, 0.45);
-  box-shadow: 0 12px 32px rgba(217, 122, 140, 0.16);
-}
-
-.dark .home-main .card:hover,
-.dark .home-main .project-card:hover,
-.dark .home-main .anime-card:hover,
-.dark .home-main .stat-card:hover {
-  border-color: rgba(239, 143, 162, 0.4);
-  box-shadow: 0 12px 32px rgba(239, 143, 162, 0.12);
-}
-
 /* 折叠源码面板样式打磨 */
 .anime-table-details,
 .shuoshuo-raw-details {
-  transition: all 0.25s ease;
+  transition: box-shadow 0.25s ease;
 }
 
 .anime-table-details[open],
@@ -564,23 +504,6 @@ html {
 .dark .shuoshuo-raw-details {
   background: var(--vp-c-bg-elv);
 }
-
-/* 按钮微交互动效 */
-.VPButton.brand {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
-}
-
-.VPButton.brand:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(193, 63, 87, 0.35);
-}
-
-.VPButton.brand:active {
-  transform: translateY(0);
-}
-
 
 /* ========== 数学文章与教学卡片美化扩展 ========== */
 .math-hero-meta {

@@ -92,6 +92,41 @@ if (!existsSync(dist)) {
   }
   console.log(`  ✓ og:image: ${ogImages.size} unique targets checked`)
 
+  // RSS / sitemap 内容层面的快速体检：数量与结构不对往往意味着生成脚本被跳过。
+  const feedPath = join(dist, 'feed.xml')
+  if (existsSync(feedPath)) {
+    const feed = readFileSync(feedPath, 'utf8')
+    const entries = feed.match(/<entry>/g)?.length ?? 0
+    if (entries === 0) fail('feed.xml contains no entries')
+    if (!feed.includes('<updated>')) fail('feed.xml is missing <updated>')
+    console.log(`  ✓ feed.xml: ${entries} entries`)
+  }
+  if (existsSync(sitemapPath)) {
+    const urls = readFileSync(sitemapPath, 'utf8').match(/<loc>/g)?.length ?? 0
+    console.log(`  ✓ sitemap.xml: ${urls} urls`)
+  }
+
+  // 搜索索引随文章数增长，体积异常时给出提示（不阻断构建）。
+  const searchIndexes = files.filter((file) => basename(file).startsWith('@localSearchIndex'))
+  if (searchIndexes.length === 0) {
+    fail('missing @localSearchIndex* chunk in build output')
+  }
+  for (const file of searchIndexes) {
+    const size = statSync(file).size
+    const raw = readFileSync(file, 'utf8')
+    const docCountMatch = raw.match(/"documentCount":(\d+)/)
+    if (docCountMatch && Number(docCountMatch[1]) === 0) {
+      fail(`${basename(file)} has documentCount: 0`)
+    }
+    if (size < 50 * 1024) {
+      fail(`${basename(file)} is unexpectedly small (${(size / 1024).toFixed(1)} KB)`)
+    }
+    console.log(`  ✓ search index: ${basename(file)} ${(size / 1024).toFixed(1)} KB`)
+    if (size > 1024 * 1024) {
+      console.warn(`  ⚠ search index is ${(size / 1024 / 1024).toFixed(2)} MB; consider trimming content`)
+    }
+  }
+
   const totalBytes = files.reduce((sum, file) => sum + statSync(file).size, 0)
   // 长篇学习手册会同时生成 HTML 与按需加载的搜索数据；public/og 下还有
   // 文章对应的社交分享图（约 0.4 MB）。首页背景保持轻量 WebP。

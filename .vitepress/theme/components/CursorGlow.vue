@@ -59,6 +59,8 @@ onUnmounted(() => {
   mix-blend-mode: multiply;
   opacity: 0;
   animation: fade-in 0.6s 0.2s ease forwards;
+  /* 光晕随指针逐帧平移：提前提升为合成层，避免每帧重绘 */
+  will-change: transform;
 }
 @keyframes fade-in { to { opacity: 1; } }
 

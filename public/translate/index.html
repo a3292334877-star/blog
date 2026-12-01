@@ -37,14 +37,14 @@
       </div>
 
       <div class="language-bar">
-        <label>
+        <label for="sourceLanguage">
           <span>原文语言</span>
-          <select id="sourceLanguage" aria-label="原文语言"></select>
+          <select id="sourceLanguage"></select>
         </label>
         <button id="swapButton" class="swap-button" type="button" aria-label="交换语言">⇄</button>
-        <label>
+        <label for="targetLanguage">
           <span>目标语言</span>
-          <select id="targetLanguage" aria-label="目标语言"></select>
+          <select id="targetLanguage"></select>
         </label>
       </div>
 
@@ -54,7 +54,7 @@
             <span>原文</span>
             <span id="characterCount">0 / 5000</span>
           </div>
-          <textarea id="sourceText" maxlength="5000" placeholder="输入或粘贴需要翻译的内容…" autofocus></textarea>
+          <textarea id="sourceText" maxlength="5000" placeholder="输入或粘贴需要翻译的内容…" aria-label="原文内容"></textarea>
           <div class="card-footer">
             <button id="clearButton" class="text-button" type="button">清空</button>
             <div>
@@ -69,7 +69,7 @@
             <span>译文</span>
             <span id="translationStatus">等待输入</span>
           </div>
-          <div id="translatedText" class="translated-text empty">译文会显示在这里</div>
+          <div id="translatedText" class="translated-text empty" aria-live="polite">译文会显示在这里</div>
           <div class="card-footer">
             <button id="retryButton" class="text-button" type="button">重新翻译</button>
             <div>
@@ -98,15 +98,27 @@
         </div>
         <button id="clearHistoryButton" class="text-button danger" type="button">清空记录</button>
       </div>
-      <div class="history-filters" role="tablist" aria-label="历史筛选">
-        <button id="allHistoryButton" class="filter-button active" type="button">全部</button>
-        <button id="favoriteHistoryButton" class="filter-button" type="button">已收藏</button>
+      <div class="history-filters" role="group" aria-label="历史筛选">
+        <button id="allHistoryButton" class="filter-button active" type="button" aria-pressed="true">全部</button>
+        <button id="favoriteHistoryButton" class="filter-button" type="button" aria-pressed="false">已收藏</button>
       </div>
       <div id="historyList" class="history-list"></div>
     </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    // 首屏前恢复主题，避免深色模式用户看到一次浅色闪烁。
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem("qingyi-static-theme");
+      } catch (_) {}
+      if (saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
   <script src="/translate/app.js" defer></script>
 </body>
 </html>

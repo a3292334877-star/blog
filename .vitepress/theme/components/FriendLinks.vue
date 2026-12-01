@@ -15,11 +15,12 @@
             width="72"
             height="72"
             loading="lazy"
+            decoding="async"
           >
           <span class="friend-copy">
             <strong>{{ friend.name }}</strong>
             <span>{{ friend.description }}</span>
-            <small>{{ hostname(friend.url) }} <span aria-hidden="true">↗</span></small>
+            <small>{{ hostname(friend.url) }} <span aria-hidden="true">↗</span><span class="visually-hidden">（外链，新窗口打开）</span></small>
           </span>
         </a>
       </li>
@@ -158,5 +159,17 @@ h1 {
   .friend-card { padding: 20px; }
   .exchange-note { grid-template-columns: auto 1fr; padding: 20px; }
   .exchange-note a { grid-column: 1 / -1; text-align: center; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 </style>

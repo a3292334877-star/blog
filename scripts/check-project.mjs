@@ -29,22 +29,64 @@ function checkLocalAsset(source, label) {
 }
 
 const postsDir = join(root, 'posts')
+const slugs = new Set()
 for (const file of filesUnder(postsDir).filter((path) => extname(path) === '.md')) {
   if (file === join(postsDir, 'index.md')) continue
   const name = relative(root, file).replaceAll('\\', '/')
-  let data
+  let parsed
   try {
-    data = matter(readFileSync(file, 'utf8')).data
+    parsed = matter(readFileSync(file, 'utf8'))
   } catch (error) {
     fail(`${name}: invalid frontmatter (${error.message})`)
     continue
   }
+  const { data, content } = parsed
   if (typeof data.title !== 'string' || !data.title.trim()) fail(`${name}: missing title`)
   if (!data.date || Number.isNaN(new Date(data.date).valueOf())) fail(`${name}: invalid date`)
+  if (data.tags != null && !Array.isArray(data.tags)) fail(`${name}: tags should be an array`)
   // 不能按 '/' 切分：Windows 上路径分隔符是 '\\'，会把整条绝对路径当成 slug。
   const slug = basename(file).replace(/\.md$/, '')
+  if (slugs.has(slug)) fail(`${name}: duplicate slug "${slug}"`)
+  slugs.add(slug)
   const cover = data.cover === false ? null : (data.cover || `/covers/${slug}.svg`)
   if (cover) checkLocalAsset(String(cover), `${name} cover`)
+
+  // 正文里的站内相对链接 / 图片很容易写错路径，构建后就是 404，提前拦截。
+  // 站点绝对路径（/posts/... 这类）对应的是 VitePress 路由而非 public 资源，
+  // 由 scripts/check-build.mjs 在构建产物里统一校验。
+  const sourceDir = dirname(file)
+  for (const match of content.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    const target = match[1]
+    if (/^(?:[a-z]+:|#|mailto:|tel:)/i.test(target)) continue
+    if (target.startsWith('.')) {
+      const resolved = join(sourceDir, target)
+      if (!existsSync(resolved)) fail(`${name}: broken relative link "${target}"`)
+    }
+  }
+}
+
+// 文章引用的封面 SVG 会光栅化成社交分享图（/og/<name>.webp），缺图时链接预览是空白。
+for (const slug of slugs) {
+  const coverPath = join(root, 'public', 'covers', `${slug}.svg`)
+  if (existsSync(coverPath) && !existsSync(join(root, 'public', 'og', `${slug}.webp`))) {
+    fail(`public/og/${slug}.webp: missing (run scripts/generate-og-images.mjs)`)
+  }
+}
+
+for (const section of ['projects', 'learn']) {
+  const dir = join(root, section)
+  if (!existsSync(dir)) continue
+  for (const file of filesUnder(dir).filter((path) => extname(path) === '.md')) {
+    const name = relative(root, file).replaceAll('\\', '/')
+    let data
+    try {
+      data = matter(readFileSync(file, 'utf8')).data
+    } catch (error) {
+      fail(`${name}: invalid frontmatter (${error.message})`)
+      continue
+    }
+    if (typeof data.title !== 'string' || !data.title.trim()) fail(`${name}: missing title`)
+  }
 }
 
 const modelPath = join(root, 'public', 'live2d', 'model.json')

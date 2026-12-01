@@ -25,15 +25,15 @@
         class="post-card"
         :style="{ animationDelay: Math.min(i, 5) * 60 + 'ms' }"
       >
-        <a :href="resolveSitePath(p.href)" class="card-cover" v-if="p.cover">
+        <a :href="resolveSitePath(p.href)" class="card-cover" v-if="p.cover" tabindex="-1" :aria-hidden="true">
           <img :src="resolveSitePath(p.cover)" :alt="p.title" loading="lazy" decoding="async" />
         </a>
-        <a :href="resolveSitePath(p.href)" class="card-cover card-cover--placeholder" v-else aria-hidden="true">
+        <div class="card-cover card-cover--placeholder" v-else aria-hidden="true">
           <span class="placeholder-icon">🌸</span>
-        </a>
+        </div>
         <div class="card-body">
           <div class="card-meta">
-            <time class="card-date">{{ fmtDate(p.create) }}</time>
+            <time class="card-date" :datetime="new Date(p.create).toISOString()">{{ fmtDate(p.create) }}</time>
             <span class="reading-time">阅读 {{ p.readingTime }} 分钟</span>
             <span class="post-type">{{ p.type }}</span>
           </div>
@@ -45,7 +45,7 @@
               :key="t"
               :href="tagHref(t)"
               class="card-tag"
-            >🏷️ {{ t }}</a>
+            ><span aria-hidden="true">🏷️</span> {{ t }}</a>
             <span v-if="p.tags.length > 3" class="card-tag card-tag--more">
               +{{ p.tags.length - 3 }}
             </span>
@@ -95,7 +95,7 @@ function resetFilters() {
 
 const filteredPosts = computed(() => posts.filter((p) =>
   (selectedType.value === '全部' || p.type === selectedType.value)
-  && (selectedTag.value === '全部' || p.tags?.includes(selectedTag.value))
+  && (selectedTag.value === '全部' || (p.tags ?? []).includes(selectedTag.value))
   && (selectedYear.value === '全部' || String(new Date(p.create).getFullYear()) === selectedYear.value),
 ))
 const visiblePosts = computed(() => props.limit > 0 && !hasActiveFilters.value

@@ -812,41 +812,27 @@ function formatClock(sec: number): string {
   transform: translateY(10px) scale(0.98);
 }
 
-@media (max-width: 640px) {
-  .music-toggle,
-  .lyrics-toggle {
-    bottom: 24px;
-    width: 40px;
-    height: 40px;
-  }
-  .music-toggle {
-    right: 74px;
-    font-size: 19px;
-  }
-  .lyrics-toggle {
-    right: 124px;
-    font-size: 13px;
-  }
-  .lyrics-pill,
-  .lyrics-drawer {
-    right: 16px;
-    bottom: 76px;
-    max-width: calc(100vw - 32px);
-  }
-  .lyrics-drawer {
-    width: calc(100vw - 32px);
-    max-height: min(420px, calc(100vh - 130px));
-  }
-}
-
 @keyframes music-spin {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
 }
 
+/* 合并原先重复的两个移动端媒体查询，最终生效样式保持不变 */
 @media (max-width: 640px) {
-  .music-toggle { bottom: 24px; right: 76px; width: 40px; height: 40px; font-size: 18px; }
-  .lyrics-toggle { bottom: 24px; right: 124px; width: 40px; height: 40px; font-size: 13px; }
+  .music-toggle {
+    bottom: 24px;
+    right: 76px;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  .lyrics-toggle {
+    bottom: 24px;
+    right: 124px;
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
   .lyrics-pill,
   .lyrics-drawer {
     right: 16px;
@@ -854,6 +840,9 @@ function formatClock(sec: number): string {
     bottom: 74px;
     width: auto;
     max-width: none;
+  }
+  .lyrics-drawer {
+    max-height: min(420px, calc(100vh - 130px));
   }
 }
 </style>
