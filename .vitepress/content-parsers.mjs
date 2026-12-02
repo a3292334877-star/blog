@@ -168,7 +168,8 @@ export function parseProjects(cwd) {
         date: +new Date(data.date) || 0,
         cover: data.cover || '',
         desc,
-        tags: data.tags || [],
+        // 与文章一致：tags 必须是数组，写成字符串时不要被逐字符拆开。
+        tags: Array.isArray(data.tags) ? data.tags : [],
       }
     })
     .filter((p) => p.date > 0)

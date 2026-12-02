@@ -5,6 +5,7 @@ const progress = ref(0)
 
 let subscriberCount = 0
 let ticking = false
+let frameId = 0
 
 function updateScrollMetrics() {
   const top = window.scrollY
@@ -16,9 +17,10 @@ function updateScrollMetrics() {
 function onViewportChange() {
   if (ticking) return
   ticking = true
-  requestAnimationFrame(() => {
+  frameId = requestAnimationFrame(() => {
     updateScrollMetrics()
     ticking = false
+    frameId = 0
   })
 }
 
@@ -38,6 +40,12 @@ export function useWindowScroll() {
     if (subscriberCount === 0) {
       window.removeEventListener('scroll', onViewportChange)
       window.removeEventListener('resize', onViewportChange)
+      // 取消可能仍在排队的 rAF，并复位节流标记，避免下次订阅前状态卡住
+      if (frameId) {
+        cancelAnimationFrame(frameId)
+        frameId = 0
+      }
+      ticking = false
     }
   })
 

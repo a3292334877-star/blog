@@ -94,8 +94,11 @@ function select(tag: string) {
   window.history.replaceState(window.history.state, '', url)
 }
 
+// 用 UTC 分量手动格式化，避免服务端（Node 构建环境）与客户端因时区/ICU 差异
+// 产生的可见日期不一致，从而引发 Vue 水合告警。与 <time datetime> 的 ISO(UTC) 保持一致。
 function fmt(ts: number) {
-  return new Date(ts).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
+  const d = new Date(ts)
+  return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`
 }
 </script>
 

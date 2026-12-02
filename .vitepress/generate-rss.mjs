@@ -55,8 +55,12 @@ function main() {
     }
   })
 
+  if (posts.length === 0) {
+    console.warn('  ⚠ RSS: 未解析到任何文章，将生成空 feed（请确认 posts/ 目录非空且文章含 title）')
+  }
+  // 用 reduce 而非 Math.max(...spread)，文章数很大时不会触发栈深度限制。
   const updated = posts.length > 0
-    ? rfc3339(Math.max(...posts.map(p => p.updated)))
+    ? rfc3339(posts.reduce((m, p) => (p.updated > m ? p.updated : m), posts[0].updated))
     : rfc3339(Date.now())
 
   const items = posts.map(p => {

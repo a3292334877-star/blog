@@ -8,13 +8,13 @@
     <div class="shuoshuo-list">
       <article
         v-for="(s, i) in shuoshuo"
-        :key="s.date"
+        :key="s.date + '-' + i"
         class="shuoshuo-item"
         :style="{ animationDelay: i * 100 + 'ms' }"
       >
         <div class="bubble">
           <div class="bubble-text">{{ s.content }}</div>
-          <div class="bubble-date">{{ s.date }}</div>
+          <time class="bubble-date" :datetime="s.date">{{ s.date }}</time>
         </div>
       </article>
     </div>
@@ -26,7 +26,8 @@ import { resolveSitePath } from '../utils'
 // @ts-expect-error VitePress 在构建时注入 data 导出，.mjs 源文件里没有这个具名导出。
 import { data } from '../../home.data.mjs'
 
-const shuoshuo = data.shuoshuo
+// 防御性截取前 3 条（数据源已截断）；同日可能有多条，key 加索引保证稳定
+const shuoshuo = data.shuoshuo.slice(0, 3)
 </script>
 
 <style scoped>

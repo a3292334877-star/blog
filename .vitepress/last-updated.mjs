@@ -61,16 +61,27 @@ function writeCachedMap(fingerprint, map) {
 
 function computeGitFileDates() {
   const map = new Map()
-  const output = git(['log', '--format=__COMMIT__%cI', '--name-only'])
+  // 用 --name-status 而非 --name-only：删除（D）状态的文件不应占用路径，
+  // 否则删除后新建同名文件时，旧删除提交会先 set，新提交因 !map.has 被跳过，
+  // 拿到的是删除时间而非真实最后修改时间。git log 由新到旧输出，
+  // 第一次 set 即为该路径的最新提交时间，后续更旧的提交无需覆盖。
+  const output = git(['log', '--format=__COMMIT__%cI', '--name-status'])
   let currentDate = null
   for (const rawLine of output.split(/\r?\n/)) {
     const line = rawLine.trim()
     if (!line) continue
     if (line.startsWith('__COMMIT__')) {
       currentDate = line.slice('__COMMIT__'.length)
-    } else if (currentDate && !map.has(line)) {
-      map.set(line, currentDate)
+      continue
     }
+    if (!currentDate) continue
+    // 形如 "M\tpath" / "A\tpath" / "D\tpath" / "R100\told\tnew" / "C100\told\tnew"
+    const [status, ...rest] = line.split('\t')
+    if (!status || !rest[0]) continue
+    if (status.startsWith('D')) continue
+    // 重命名/复制记录的是新路径，旧路径不应再关联该提交时间。
+    const target = /^[RC]/.test(status) ? (rest[1] || rest[0]) : rest[0]
+    if (target && !map.has(target)) map.set(target, currentDate)
   }
   return map
 }

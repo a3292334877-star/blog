@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useData, useRoute } from 'vitepress'
 
 // ============================================================
@@ -29,7 +29,21 @@ let missingConfigWarned = false
 const giscusContainer = ref<HTMLElement>()
 const { isDark, frontmatter } = useData()
 
+// Giscus 脚本注入的 iframe 没有可访问名称，这里补一个标题供读屏使用。
+let iframeObserver: MutationObserver | null = null
+function ensureIframeTitle() {
+  const iframe = giscusContainer.value?.querySelector<HTMLIFrameElement>('iframe')
+  if (!iframe) return
+  if (!iframe.title) iframe.title = '评论区'
+  iframeObserver?.disconnect()
+  iframeObserver = null
+}
+
 function loadGiscus() {
+  // 先清理上一次注入留下的 iframe 观察器（即使容器暂时被 v-if 移除也要断开）
+  iframeObserver?.disconnect()
+  iframeObserver = null
+
   if (!giscusContainer.value) return
 
   // 始终清空容器（SPA 导航从有评论页切到无评论页时需清除残留）
@@ -64,11 +78,21 @@ function loadGiscus() {
   script.setAttribute('data-loading', 'lazy')
 
   giscusContainer.value.appendChild(script)
+
+  // iframe 由第三方脚本异步插入，监听容器变化以便及时补上标题
+  ensureIframeTitle()
+  iframeObserver = new MutationObserver(ensureIframeTitle)
+  iframeObserver.observe(giscusContainer.value, { childList: true, subtree: true })
 }
 
 const route = useRoute()
 
 onMounted(loadGiscus)
+
+onBeforeUnmount(() => {
+  iframeObserver?.disconnect()
+  iframeObserver = null
+})
 
 function updateTheme() {
   const iframe = giscusContainer.value?.querySelector<HTMLIFrameElement>('iframe.giscus-frame')

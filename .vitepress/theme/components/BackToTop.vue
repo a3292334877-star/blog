@@ -1,7 +1,10 @@
 <template>
   <button
+    type="button"
     class="back-to-top"
     :class="{ visible: show }"
+    :tabindex="show ? 0 : -1"
+    :aria-hidden="!show"
     @click="scrollToTop"
     aria-label="回到顶部"
     title="回到顶部"
@@ -18,7 +21,23 @@ const { scrollY } = useWindowScroll()
 const show = computed(() => scrollY.value > 300)
 
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  // 尊重系统"减少动态效果"偏好，避免在禁用动画时仍执行平滑滚动
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+
+  // 回到顶部后按钮会淡出并移出可访问性树；把焦点交给正文标题，
+  // 避免键盘焦点滞留在已隐藏的元素上。
+  const target = document.querySelector<HTMLElement>('.doc-title, .vp-doc h1, main h1')
+  if (target) {
+    const hadTabindex = target.hasAttribute('tabindex')
+    if (!hadTabindex) {
+      target.setAttribute('tabindex', '-1')
+      target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
+    }
+    target.focus({ preventScroll: true })
+  } else if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur()
+  }
 }
 </script>
 

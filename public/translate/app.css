@@ -59,6 +59,14 @@ button { cursor: pointer; }
   backdrop-filter: blur(18px);
 }
 
+.offline-notice {
+  padding: 10px max(20px, calc((100vw - 1180px) / 2));
+  color: #fff;
+  background: #a04a37;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .brand {
   display: flex;
   gap: 11px;
@@ -215,12 +223,15 @@ textarea, .translated-text {
 }
 
 textarea::placeholder, .translated-text.empty { color: color-mix(in srgb, var(--muted) 58%, transparent); }
-.translated-text.error { color: #c95243; }
+/* 浅色用深红、深色用亮珊瑚色，保证两种主题下的错误文案对比度都达标。 */
+.translated-text.error { color: #b03e30; }
+:root.dark .translated-text.error { color: #ff9d8a; }
 
 .text-button { padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 700; }
 .text-button:hover { color: var(--accent-deep); background: var(--surface-soft); }
 .text-button.active { color: var(--accent-deep); }
-.text-button.danger { color: #c95243; }
+.text-button.danger { color: #b03e30; }
+:root.dark .text-button.danger { color: #ff9d8a; }
 
 .below-actions {
   display: flex;
@@ -325,4 +336,12 @@ kbd { padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px;
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .swap-button:hover { transform: none; }
+}
+
+/* 触屏设备保证操作按钮有足够大的点击目标（约 44px），降低误触。 */
+@media (pointer: coarse) {
+  .text-button { padding: 11px 13px; }
+  .nav-button { padding: 11px 14px; }
+  .icon-button { width: 44px; height: 44px; }
 }

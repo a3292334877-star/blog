@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import '../styles/math-diagram.css'
+
+// 为 SVG 的标题与描述提供 SSR、客户端水合一致的唯一 ID
+const diagramId = useId()
 </script>
 
 <template>
-  <div class="math-diagram-container">
-    <svg viewBox="0 0 760 300" role="img" aria-label="导数切线斜率与定积分曲边梯形面积的几何对照" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 720px; height: auto;">
+  <figure class="math-diagram-container">
+    <svg viewBox="0 0 760 300" role="img" :aria-labelledby="`${diagramId}-title`" :aria-describedby="`${diagramId}-description`" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 720px; height: auto;">
+      <title :id="`${diagramId}-title`">导数切线斜率与定积分曲边梯形面积的几何对照</title>
+      <desc :id="`${diagramId}-description`">左图用曲线在 P 点的切线表示 f′(x₀)，即该点的瞬时变化率；右图用 x=a 到 x=b 之间曲线下的阴影表示定积分，即区间上的累积量；中间双向箭头表示微积分基本定理将两者连接。</desc>
       <!-- 面板标题 -->
       <text x="200" y="34" style="fill: var(--dg-label);" font-size="14" font-weight="bold" text-anchor="middle">① 导数：切线斜率</text>
       <text x="560" y="34" style="fill: var(--dg-label);" font-size="14" font-weight="bold" text-anchor="middle">② 定积分：曲边梯形面积</text>
@@ -57,6 +63,6 @@ import '../styles/math-diagram.css'
       <text x="492" y="86" style="fill: var(--dg-title-a);" font-size="12.5" font-weight="bold">阴影面积 = ∫ₐᵇ f(x) dx</text>
       <text x="492" y="106" style="fill: var(--dg-label);" font-size="12">刻画 [a, b] 上的累积量</text>
     </svg>
-    <div class="math-diagram-caption">💡 图 2：导数给出瞬时变化率，定积分给出累积量，牛顿-莱布尼茨公式把两者连接起来</div>
-  </div>
+    <figcaption class="math-diagram-caption">💡 图 2：导数给出瞬时变化率，定积分给出累积量，牛顿-莱布尼茨公式把两者连接起来</figcaption>
+  </figure>
 </template>

@@ -20,7 +20,7 @@ defineProps<{ num: string | number; title?: string }>()
   border-radius: 14px;
   background: var(--vp-c-bg-elv);
   border: 1px solid var(--vp-c-divider);
-  transition: all 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .step-card:hover {
@@ -45,6 +45,9 @@ defineProps<{ num: string | number; title?: string }>()
 
 .step-content {
   flex: 1;
+  /* 允许正文随窄屏收缩，长标题与连续公式字符也能正常换行 */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .step-content h4 {

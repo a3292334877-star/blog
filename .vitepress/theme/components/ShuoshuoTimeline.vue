@@ -61,6 +61,8 @@
 
     <!-- 时光轴主体 -->
     <div class="timeline-stream">
+      <!-- 筛选/搜索结果数播报，供屏幕阅读器感知结果变化 -->
+      <p class="sr-only" role="status" aria-live="polite">{{ resultCountText }}</p>
       <div v-for="group in groupedShuoshuo" :key="group.year" class="year-group">
         <div class="year-marker">
           <span class="year-flag">{{ group.year }}</span>
@@ -70,7 +72,7 @@
         <div class="timeline-nodes">
           <article
             v-for="(item, index) in group.items"
-            :key="item.date + index"
+            :key="item.id"
             class="timeline-card"
             :style="{ animationDelay: Math.min(index, 8) * 45 + 'ms' }"
           >
@@ -83,7 +85,7 @@
             <!-- 卡片内容 -->
             <div class="card-body">
               <div class="card-meta">
-                <span class="date-text">{{ item.displayDate }}</span>
+                <time class="date-text" :datetime="item.date">{{ item.displayDate }}</time>
                 <span class="tag-badge" :class="'badge-' + item.tagType">{{ item.tag }}</span>
               </div>
 
@@ -117,19 +119,24 @@ interface ShuoshuoItem {
   tagType: 'daily' | 'study' | 'milestone' | 'mood'
 }
 
-const years = Array.from(new Set<string>(shuoshuoList.map((item: ShuoshuoItem) => item.year)))
-  .sort((a, b) => b.localeCompare(a))
+// 数据源已按日期倒序，年份出现即有序，直接去重即可（避免重复排序）。
+// 同一天可能有多条，为每条生成稳定 id 供 v-for key 使用（按全局顺序编号）。
+const itemsWithId: (ShuoshuoItem & { id: string })[] = shuoshuoList.map((item: ShuoshuoItem, i: number) => ({
+  ...item,
+  id: item.date + '-' + i,
+}))
+
+const years = Array.from(new Set<string>(itemsWithId.map((item) => item.year)))
 
 const selectedYear = ref('all')
 const searchQuery = ref('')
 
 const filteredList = computed(() => {
-  return shuoshuoList.filter((item) => {
-    if (selectedYear.value !== 'all' && item.year !== selectedYear.value) {
-      return false
-    }
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase()
+  const q = searchQuery.value.trim().toLowerCase()
+  const year = selectedYear.value
+  return itemsWithId.filter((item) => {
+    if (year !== 'all' && item.year !== year) return false
+    if (q) {
       const matchContent = item.content.toLowerCase().includes(q)
       const matchTag = item.tag.toLowerCase().includes(q)
       const matchDate = item.date.includes(q)
@@ -139,21 +146,42 @@ const filteredList = computed(() => {
   })
 })
 
+// 用 Map 分组替代数组 find，避免 O(n²)；列表倒序保证年份分组天然降序。
 const groupedShuoshuo = computed(() => {
-  const groups: { year: string; items: ShuoshuoItem[] }[] = []
+  const map = new Map<string, (ShuoshuoItem & { id: string })[]>()
   for (const item of filteredList.value) {
-    let group = groups.find((g) => g.year === item.year)
+    let group = map.get(item.year)
     if (!group) {
-      group = { year: item.year, items: [] }
-      groups.push(group)
+      group = []
+      map.set(item.year, group)
     }
-    group.items.push(item)
+    group.push(item)
   }
-  return groups
+  return Array.from(map, ([year, items]) => ({ year, items }))
+})
+
+// 播报筛选/搜索后的结果数，空态与有结果时给出不同文案
+const resultCountText = computed(() => {
+  const total = filteredList.value.length
+  if (total === 0) return '没有找到相关碎碎念'
+  return `共 ${total} 条碎碎念`
 })
 </script>
 
 <style scoped>
+/* 仅屏幕阅读器可见的播报文本 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .shuoshuo-page-container {
   margin: 24px 0 48px;
 }

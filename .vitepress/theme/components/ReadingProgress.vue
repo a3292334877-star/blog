@@ -1,5 +1,6 @@
 <template>
-  <div class="reading-progress" :style="{ width: progress + '%' }" />
+  <!-- 纯视觉进度条，滚动位置已由浏览器滚动条传达，对读屏隐藏避免干扰 -->
+  <div class="reading-progress" aria-hidden="true" :style="{ width: progress + '%' }" />
 </template>
 
 <script setup lang="ts">

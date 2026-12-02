@@ -59,6 +59,17 @@
   }
 
   function bindEvents() {
+    // 在线/离线状态提示：断网时立即告知用户，恢复时同步收起提示。
+    const offlineNotice = $("offlineNotice");
+    window.addEventListener("online", () => {
+      offlineNotice.hidden = true;
+      showToast("网络已恢复");
+    });
+    window.addEventListener("offline", () => {
+      offlineNotice.hidden = false;
+    });
+    offlineNotice.hidden = navigator.onLine;
+
     sourceText.addEventListener("input", () => {
       $("characterCount").textContent = `${sourceText.value.length} / 5000`;
       clearTimeout(debounceTimer);
@@ -108,6 +119,7 @@
   async function translate() {
     const text = sourceText.value.trim();
     if (!text) return showToast("请先输入需要翻译的内容");
+    if (!navigator.onLine) return showToast("当前处于离线状态，联网后才能翻译");
     const source = sourceSelect.value;
     const target = targetSelect.value;
     if (source === target) {
@@ -334,7 +346,11 @@
   function readHistory() {
     try {
       const parsed = JSON.parse(storageGet(historyKey) || "[]");
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      // localStorage 可能被旧版本或其他脚本写入脏数据，逐条校验避免渲染时抛错。
+      return parsed.filter((item) => item && typeof item === "object"
+        && typeof item.source === "string" && typeof item.translated === "string"
+        && typeof item.targetLanguage === "string").slice(0, 30);
     } catch (_) {
       return [];
     }
@@ -382,10 +398,12 @@
   function createHistoryItem(record) {
     const item = document.createElement("article");
     item.className = "history-item";
+    const createdAt = Number(record.createdAt);
+    const timeLabel = Number.isFinite(createdAt) ? new Date(createdAt).toLocaleString("zh-CN") : "时间未知";
     const source = document.createElement("div");
     source.innerHTML = `<p>${escapeHtml(languageName(record.detected || record.sourceLanguage) || "自动识别")}</p><strong>${escapeHtml(record.source)}</strong>`;
     const target = document.createElement("div");
-    target.innerHTML = `<p>${escapeHtml(languageName(record.targetLanguage))}</p><strong>${escapeHtml(record.translated)}</strong><p class="history-meta">${new Date(record.createdAt).toLocaleString("zh-CN")}</p>`;
+    target.innerHTML = `<p>${escapeHtml(languageName(record.targetLanguage))}</p><strong>${escapeHtml(record.translated)}</strong><p class="history-meta">${escapeHtml(timeLabel)}</p>`;
     const actions = document.createElement("div");
     actions.className = "history-actions";
     const use = historyButton("使用", () => useHistory(record));
@@ -394,6 +412,8 @@
       saveHistory();
       renderHistory();
     });
+    // 星形符号对读屏器语义不明，显式声明按钮用途。
+    favorite.setAttribute("aria-label", record.favorite ? "取消收藏" : "收藏");
     const remove = historyButton("删除", () => {
       history = history.filter((item) => item.id !== record.id);
       saveHistory();
@@ -446,7 +466,8 @@
     $("viewTranslate").classList.toggle("active", isTranslate);
     $("viewHistory").classList.toggle("active", !isTranslate);
     if (!isTranslate) renderHistory();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
   }
 
   function toggleTheme() {

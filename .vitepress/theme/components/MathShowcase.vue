@@ -32,8 +32,13 @@ defineProps<{ title?: string }>()
 }
 
 .math-showcase:hover {
-  transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(193, 63, 87, 0.1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .math-showcase:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .math-showcase-title {

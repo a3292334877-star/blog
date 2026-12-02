@@ -6,20 +6,20 @@
     </h2>
 
     <div class="timeline">
-      <div v-for="(group, year) in grouped" :key="year" class="year-group">
+      <div v-for="group in grouped" :key="group.year" class="year-group">
         <div class="year-mark">
           <span class="dot"></span>
-          <span class="text">{{ year }}</span>
+          <span class="text">{{ group.year }}</span>
         </div>
 
-        <div v-for="(p, i) in group" :key="p.href" class="item"
+        <div v-for="(p, i) in group.items" :key="p.href" class="item"
           :style="{ animationDelay: Math.min(i, 8) * 40 + 'ms' }">
           <div class="marker">
             <span class="mdot"></span>
             <span class="mline"></span>
           </div>
           <a :href="resolveSitePath(p.href)" class="card">
-            <time class="date" :datetime="new Date(p.create).toISOString()">{{ fmtShort(p.create) }}</time>
+            <time class="date" :datetime="isoDate(p.create)">{{ fmtShort(p.create) }}</time>
             <span class="title">{{ p.title }}</span>
             <span class="tags" v-if="p.tags?.length">
               <span v-for="t in p.tags.slice(0, 3)" :key="t" class="tag">{{ t }}</span>
@@ -48,16 +48,33 @@ const props = withDefaults(defineProps<{
   showMore: true,
 })
 
+// 按年份分组返回有序数组；归档页（limit=0）渲染全量文章，分组一次缓存，避免每次渲染重复计算。
 const grouped = computed(() => {
-  const m: Record<string, typeof posts> = {}
+  const map = new Map<string, typeof posts>()
   const selectedPosts = props.limit > 0 ? posts.slice(0, props.limit) : posts
   for (const p of selectedPosts) {
     const y = new Date(p.create).getFullYear().toString()
-    if (!m[y]) m[y] = []
-    m[y].push(p)
+    let group = map.get(y)
+    if (!group) {
+      group = []
+      map.set(y, group)
+    }
+    group.push(p)
   }
-  return m
+  // 数据源按创建时间倒序，Map 保持插入顺序，年份分组天然降序
+  return Array.from(map, ([year, items]) => ({ year, items }))
 })
+
+// 每篇文章的 ISO 日期只需计算一次并缓存（归档页全量文章避免每帧重复 toISOString）
+const isoDateCache = new Map<number, string>()
+function isoDate(ts: number) {
+  let iso = isoDateCache.get(ts)
+  if (!iso) {
+    iso = new Date(ts).toISOString()
+    isoDateCache.set(ts, iso)
+  }
+  return iso
+}
 
 function fmtShort(ts: number) {
   return new Date(ts).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })

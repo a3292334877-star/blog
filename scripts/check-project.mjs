@@ -86,6 +86,8 @@ for (const section of ['projects', 'learn']) {
       continue
     }
     if (typeof data.title !== 'string' || !data.title.trim()) fail(`${name}: missing title`)
+    // projects 的 tags 与文章一致要求为数组，写成字符串会在前端被逐字符拆开。
+    if (data.tags != null && !Array.isArray(data.tags)) fail(`${name}: tags should be an array`)
   }
 }
 

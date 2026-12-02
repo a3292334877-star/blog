@@ -20,10 +20,12 @@ if (existsSync(DEST) && statSync(DEST).size > 1024 * 1024) {
   const API = `https://api.injahow.cn/meting/?server=netease&type=song&id=${SONG_ID}`
   try {
     const res = await fetch(API)
+    if (!res.ok) throw new Error(`metadata HTTP ${res.status}`)
     const [song] = await res.json()
     if (!song) throw new Error('empty')
 
     const audio = await fetch(song.url, { redirect: 'follow' })
+    if (!audio.ok) throw new Error(`audio HTTP ${audio.status}`)
     const buf = Buffer.from(await audio.arrayBuffer())
     writeFileSync(DEST, buf)
     console.log(`  ✓ mp3 已下载: ${(buf.length / 1024).toFixed(0)} KB - ${song.name}`)

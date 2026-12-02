@@ -4,7 +4,7 @@ defineProps<{ title?: string; tag?: string }>()
 
 <template>
   <div class="example-box">
-    <div class="example-header">
+    <div v-if="title || tag" class="example-header">
       <div class="example-title">
         <span>{{ title }}</span>
       </div>
@@ -36,11 +36,15 @@ defineProps<{ title?: string; tag?: string }>()
   background: color-mix(in srgb, var(--sakura-light) 40%, var(--vp-c-bg-elv));
   border-bottom: 1px solid var(--vp-c-divider);
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   justify-content: space-between;
   align-items: center;
 }
 
 .example-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 16px;
   font-weight: 700;
   color: var(--accent-color);
@@ -68,4 +72,5 @@ defineProps<{ title?: string; tag?: string }>()
 }
 
 .example-body > :first-child { margin-top: 0 !important; }
+.example-body > :last-child { margin-bottom: 0 !important; }
 </style>

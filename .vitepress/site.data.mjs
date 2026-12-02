@@ -17,11 +17,12 @@ export default {
 
     const posts = loadPosts(postDir)
 
-    // 总字数（中文字 + 英文单词）
+    // 总字数（中文字 + 英文单词）。CJK 范围与 post-utils 保持一致，
+    // 用 \u 转义避免源码里出现不可见的字面量字符。
     let totalWords = 0
     for (const p of posts) {
       const text = p.content
-      const cjk = (text.match(/[㐀-䶿一-鿿]/g) || []).length
+      const cjk = (text.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length
       const eng = (text.match(/[a-zA-Z]+/g) || []).length
       totalWords += cjk + eng
     }

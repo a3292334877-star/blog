@@ -1,5 +1,5 @@
 // 缓存版本随发布提升：activate 时清掉旧缓存，保证静态资源及时更新。
-const CACHE = "qingyi-static-v4";
+const CACHE = "qingyi-static-v5";
 const SHELL = [
   "/translate/",
   "/translate/index.html",
@@ -26,26 +26,32 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  // 清理旧版本缓存，并在清理完成后接管未受控的页面。
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
-    ))
+    )).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+  // 只接管轻译自身作用域内的请求：主站页面与 SW 脚本本身放行给浏览器，
+  // 避免主站离线时被 SW 兜底成 Response.error() 或缓存住 SW 文件。
+  // 同时覆盖无尾斜杠的 /translate（离线时也能回退到缓存的应用外壳）。
+  const inScope = url.pathname === "/translate" || url.pathname.startsWith("/translate/");
+  if (!inScope || url.pathname === "/translate/sw.js") return;
 
   // 网络优先：在线时拿到最新版本并顺手回填缓存；
   // 离线时回退到缓存，仅页面导航请求兜底到应用外壳。
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response.ok && url.pathname.startsWith("/translate/")) {
+        if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          // 回填失败不影响响应本身（例如配额写满时静默降级）。
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }
         return response;
       })

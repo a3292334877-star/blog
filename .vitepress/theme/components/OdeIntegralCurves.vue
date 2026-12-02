@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import '../styles/math-diagram.css'
+
+// 为 SVG 的标题与描述提供 SSR、客户端水合一致的唯一 ID
+const diagramId = useId()
 </script>
 
 <template>
-  <div class="math-diagram-container">
-    <svg viewBox="0 0 680 300" role="img" aria-label="微分方程 y' + xy = 0 的积分曲线族" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 660px; height: auto;">
+  <figure class="math-diagram-container">
+    <svg viewBox="0 0 680 300" role="img" :aria-labelledby="`${diagramId}-title`" :aria-describedby="`${diagramId}-description`" preserveAspectRatio="xMidYMid meet" focusable="false" style="width: 100%; max-width: 660px; height: auto;">
+      <title :id="`${diagramId}-title`">微分方程 y′ + xy = 0 的积分曲线族</title>
+      <desc :id="`${diagramId}-description`">在 xy 坐标系中展示 C 等于 2、1、0、−1、−2 时的五条曲线。曲线关于 y 轴对称；C=0 时为 x 轴，其余曲线随 x 绝对值增大趋近 x 轴，C 的正负决定曲线位于 x 轴上方或下方。</desc>
       <!-- 坐标轴 -->
       <line x1="60" y1="150" x2="620" y2="150" style="stroke: var(--dg-axis);" stroke-width="1.8" />
       <line x1="340" y1="280" x2="340" y2="20" style="stroke: var(--dg-axis);" stroke-width="1.8" />
@@ -34,6 +40,6 @@ import '../styles/math-diagram.css'
       <path d="M 120 152 Q 240 160 290 215 T 340 250 T 390 215 Q 440 160 560 152" fill="none" style="stroke: var(--dg-c5);" stroke-width="2.5" />
       <text x="346" y="266" style="fill: var(--dg-c5);" font-size="12" font-weight="bold">C = -2</text>
     </svg>
-    <div class="math-diagram-caption">💡 图 2：微分方程 y' + xy = 0 的积分曲线族 y = C · exp(−x²/2) 几何直观</div>
-  </div>
+    <figcaption class="math-diagram-caption">💡 图 2：微分方程 y' + xy = 0 的积分曲线族 y = C · exp(−x²/2) 几何直观</figcaption>
+  </figure>
 </template>
