@@ -4,6 +4,24 @@ import Layout from './Layout.vue'
 import PwaManager from './components/PwaManager.vue'
 import './custom.css'
 
+// 部署后旧页面仍在引用上一版的懒加载 chunk，文件名 hash 已变、旧文件被清理，
+// 此时点击搜索等异步组件只会静默失败。捕获 Vite 的预加载错误后自动刷新一次，
+// 用 15 秒窗口避免真正的 404 造成刷新循环。
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault()
+    const key = 'sakiko:preload-reload'
+    try {
+      const last = Number(sessionStorage.getItem(key) ?? 0)
+      if (Date.now() - last < 15_000) return
+      sessionStorage.setItem(key, String(Date.now()))
+    } catch {
+      // 隐私模式等 sessionStorage 不可用时，仍允许刷新一次。
+    }
+    window.location.reload()
+  })
+}
+
 // 仅在个别页面使用的较重组件按需加载，避免全站每个页面都下载它们的代码。
 const BlogList = defineAsyncComponent(() => import('./components/BlogList.vue'))
 const BlogTimeline = defineAsyncComponent(() => import('./components/BlogTimeline.vue'))
