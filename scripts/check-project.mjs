@@ -109,6 +109,8 @@ try {
 /** 校验 public 下的站点绝对路径是否存在且非空。 */
 function checkPublicPath(sitePath, label) {
   if (!sitePath || !String(sitePath).startsWith('/')) return
+  // 站点根路径由 index.md 生成，不对应 public 下的文件。
+  if (String(sitePath) === '/') return
   const relativePath = String(sitePath).replace(/^\//, '').replace(/\/$/, '/index.html')
   const target = join(root, 'public', relativePath)
   if (!existsSync(target)) fail(`${label}: missing public/${relativePath}`)
@@ -141,6 +143,49 @@ try {
   }
 } catch (error) {
   fail(`public/translate/sw.js: ${error.message}`)
+}
+
+// 主站 PWA：manifest 图标与根 service worker 预缓存同样必须真实存在。
+const siteManifest = join(root, 'public', 'manifest.webmanifest')
+try {
+  const manifest = JSON.parse(readFileSync(siteManifest, 'utf8'))
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : []
+  if (!icons.length) fail('site manifest: missing icons')
+  for (const icon of icons) checkPublicPath(icon?.src, 'site manifest icon')
+} catch (error) {
+  fail(`public/manifest.webmanifest: ${error.message}`)
+}
+
+const rootServiceWorkerPath = join(root, 'public', 'sw.js')
+try {
+  const source = readFileSync(rootServiceWorkerPath, 'utf8')
+  const shell = source.match(/const SHELL\s*=\s*\[([\s\S]*?)\]/)
+  if (!shell) fail('public/sw.js: SHELL list not found')
+  else {
+    for (const entry of shell[1].matchAll(/["']([^"']+)["']/g)) {
+      checkPublicPath(entry[1], 'site service worker shell')
+    }
+  }
+} catch (error) {
+  fail(`public/sw.js: ${error.message}`)
+}
+
+// 两个 SW 共用同一个 origin 的 CacheStorage，activate 清理必须按各自前缀过滤。
+// 一旦某一侧退化成「删掉所有不等于当前版本的缓存」，就会把另一侧的离线缓存整锅端掉。
+const cacheOwnership = [
+  { file: 'public/sw.js', prefix: 'sakiko-main-', label: 'site service worker' },
+  { file: 'public/translate/sw.js', prefix: 'qingyi-static-', label: 'translate service worker' },
+]
+for (const { file, prefix, label } of cacheOwnership) {
+  try {
+    const source = readFileSync(join(root, file), 'utf8')
+    const activate = source.match(/addEventListener\(\s*["']activate["'][\s\S]*$/)?.[0] ?? ''
+    if (!activate.includes(`startsWith("${prefix}")`)) {
+      fail(`${file} (${label}): activate cache cleanup must be scoped to "${prefix}"`)
+    }
+  } catch (error) {
+    fail(`${file}: ${error.message}`)
+  }
 }
 
 if (!parseAnime(root).length) fail('anime/index.md: no anime entries parsed')

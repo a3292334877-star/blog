@@ -7,6 +7,7 @@
     "check": "node scripts/check-project.mjs",
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
     "dev": "node scripts/generate-covers.mjs && node scripts/generate-og-images.mjs && npm run check && node .vitepress/generate-music.mjs && node scripts/run-vitepress.mjs dev",
     "build": "node scripts/clean-vitepress-cache.mjs && node scripts/generate-covers.mjs && node scripts/generate-og-images.mjs && npm run check && node .vitepress/generate-music.mjs && node scripts/run-vitepress.mjs build && node .vitepress/generate-rss.mjs && node .vitepress/generate-robots.mjs && node scripts/check-build.mjs",
     "preview": "node scripts/run-vitepress.mjs preview"

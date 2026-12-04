@@ -294,6 +294,11 @@ h1 strong::after {
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
+@media (prefers-reduced-motion: reduce) {
+  .typing-cursor { animation: none; }
+  .scroll-hint svg { animation: none; }
+}
+
 :global(.dark) .hero-bg {
   background:
     linear-gradient(90deg, rgba(2, 6, 21, .82) 0%, rgba(3, 8, 26, .54) 42%, rgba(3, 8, 26, .18) 72%, rgba(2, 6, 21, .3) 100%),

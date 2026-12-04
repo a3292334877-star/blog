@@ -1,6 +1,7 @@
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { defineAsyncComponent } from 'vue'
+import { createVNode, defineAsyncComponent, render } from 'vue'
 import Layout from './Layout.vue'
+import PwaManager from './components/PwaManager.vue'
 import './custom.css'
 
 // 仅在个别页面使用的较重组件按需加载，避免全站每个页面都下载它们的代码。
@@ -25,6 +26,26 @@ export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
+    // PWA：把 PwaManager 渲染到独立的容器节点上（主 app 已由 VitePress 挂载，
+    // 不能再次调用 app.mount）。组件内部在 onMounted 里注入 manifest 头部标签
+    // 并注册 /sw.js，这里只需保证它在客户端被渲染一次。
+    if (typeof document !== 'undefined') {
+      const mountPwa = (): void => {
+        // HMR / 重复执行 enhanceApp 时避免重复挂载。
+        if (document.querySelector('[data-pwa-root]')) return
+        const container = document.createElement('div')
+        container.setAttribute('data-pwa-root', '')
+        document.body.appendChild(container)
+        render(createVNode(PwaManager), container)
+      }
+      // enhanceApp 在挂载前执行；等微任务/首帧后再渲染，确保不影响 SSR 水合。
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => mountPwa(), { once: true })
+      } else {
+        Promise.resolve().then(mountPwa)
+      }
+    }
+
     app.component('BlogList', BlogList)
     app.component('BlogTimeline', BlogTimeline)
     app.component('TagCloud', TagCloud)

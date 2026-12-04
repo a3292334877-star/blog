@@ -3,7 +3,11 @@ import { basename, extname, join, relative, resolve } from 'node:path'
 import { SITE_URL } from '../.vitepress/site.constants.mjs'
 
 const root = resolve(import.meta.dirname, '..')
-const dist = join(root, '.vitepress', 'dist')
+// 默认校验真实构建产物；测试通过 CHECK_BUILD_DIST 指向临时目录，
+// 避免为了构造失败场景而搬动 .vitepress/dist。
+const dist = process.env.CHECK_BUILD_DIST
+  ? resolve(process.env.CHECK_BUILD_DIST)
+  : join(root, '.vitepress', 'dist')
 const errors = []
 
 function fail(message) { errors.push(message) }

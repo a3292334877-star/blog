@@ -27,9 +27,13 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   // 清理旧版本缓存，并在清理完成后接管未受控的页面。
+  // 只清理轻译自己的历史版本：CacheStorage 在整个 origin 共享，
+  // 若无前缀过滤会把主站 SW 的 sakiko-main-* 缓存一并删除。
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
+      keys
+        .filter((key) => key.startsWith("qingyi-static-") && key !== CACHE)
+        .map((key) => caches.delete(key))
     )).then(() => self.clients.claim())
   );
 });

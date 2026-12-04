@@ -1,5 +1,5 @@
 <template>
-  <div class="petals" aria-hidden="true">
+  <div ref="petalContainer" class="petals" aria-hidden="true">
     <svg
       v-for="petal in petals"
       :key="petal.id"
@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 type SakuraKind = 'petal' | 'blossom'
 
@@ -58,6 +58,9 @@ const SINGLE_PETAL_PATH =
   'M15.6 29.2 C10.8 24.4 8.2 17.4 9.5 11.4 C10.4 7.0 13.1 4.6 15.1 6.1 L16.2 9.0 L17.6 5.9 C19.8 4.4 22.3 6.8 22.9 11.2 C23.8 17.4 20.6 24.5 15.6 29.2 Z'
 
 const petals = ref<SakuraParticle[]>([])
+const petalContainer = ref<HTMLElement | null>(null)
+let visibilityHandler: (() => void) | null = null
+
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
@@ -91,6 +94,27 @@ onMounted(() => {
       },
     }
   })
+
+  // Pause CSS animations when tab is hidden to save battery/CPU
+  visibilityHandler = () => {
+    if (!petalContainer.value) return
+    petalContainer.value.style.animationPlayState =
+      document.visibilityState === 'hidden' ? 'paused' : 'running'
+    // Also pause individual petal animations
+    const petalEls = petalContainer.value.querySelectorAll('.petal')
+    petalEls.forEach((el) => {
+      ;(el as HTMLElement).style.animationPlayState =
+        document.visibilityState === 'hidden' ? 'paused' : 'running'
+    })
+  }
+  document.addEventListener('visibilitychange', visibilityHandler)
+})
+
+onBeforeUnmount(() => {
+  if (visibilityHandler) {
+    document.removeEventListener('visibilitychange', visibilityHandler)
+    visibilityHandler = null
+  }
 })
 </script>
 

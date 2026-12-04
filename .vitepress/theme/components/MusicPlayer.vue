@@ -239,16 +239,18 @@ function parseLrc(raw: string): LyricLine[] {
 
 const displayLines = computed(() => lyrics.value.filter((line) => line.main.length > 0))
 
-const activeIndex = computed(() => {
-  const list = lyrics.value
-  if (!list.length) return -1
-  const now = currentTime.value + 0.15
+const activeIndex = ref(-1)
+let lyricTimes: number[] = []
+
+function computeActiveIndex(time: number): number {
+  if (!lyricTimes.length) return -1
+  const now = time + 0.15
   let low = 0
-  let high = list.length - 1
+  let high = lyricTimes.length - 1
   let match = -1
   while (low <= high) {
     const mid = (low + high) >> 1
-    if (list[mid].time <= now) {
+    if (lyricTimes[mid] <= now) {
       match = mid
       low = mid + 1
     } else {
@@ -256,7 +258,12 @@ const activeIndex = computed(() => {
     }
   }
   return match
-})
+}
+
+function updateActiveIndex(time: number) {
+  const next = computeActiveIndex(time)
+  if (activeIndex.value !== next) activeIndex.value = next
+}
 
 const activeLine = computed(() => (activeIndex.value >= 0 ? lyrics.value[activeIndex.value] : null))
 const isMuted = computed(() => muted.value || volumePercent.value === 0)
@@ -282,6 +289,10 @@ function setLineRef(index: number, el: Element | ComponentPublicInstance | null)
   else lineRefs.delete(index)
 }
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 function scrollToActive(smooth = true) {
   const box = scrollBox.value
   const activeEl = lineRefs.get(activeIndex.value)
@@ -289,7 +300,7 @@ function scrollToActive(smooth = true) {
   const targetTop = activeEl.offsetTop - box.clientHeight / 2 + activeEl.clientHeight / 2
   box.scrollTo({
     top: Math.max(0, targetTop),
-    behavior: smooth ? 'smooth' : 'auto',
+    behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto',
   })
 }
 
@@ -298,7 +309,12 @@ watch(activeIndex, () => {
 })
 
 watch(lyricsMode, (mode) => {
-  if (mode === 'drawer') nextTick(() => scrollToActive(false))
+  if (mode !== 'drawer') return
+  if (audio) {
+    currentTime.value = audio.currentTime
+    updateActiveIndex(audio.currentTime)
+  }
+  nextTick(() => scrollToActive(false))
 })
 
 async function ensureLyricsLoaded() {
@@ -317,8 +333,10 @@ async function ensureLyricsLoaded() {
     if (!lrcRes.ok) throw new Error(`HTTP ${lrcRes.status}`)
     const raw = await lrcRes.text()
     lyrics.value = parseLrc(raw)
+    lyricTimes = lyrics.value.map((line) => line.time)
     if (!lyrics.value.length) throw new Error('empty lrc')
     lyricsLoaded = true
+    if (audio) updateActiveIndex(audio.currentTime)
   } catch {
     lyricsError.value = true
   } finally {
@@ -337,7 +355,11 @@ const onPause = () => { playing.value = false }
 const onEnded = () => { playing.value = false }
 const onWaiting = () => { buffering.value = true }
 const onCanPlay = () => { buffering.value = false }
-const onTimeUpdate = () => { if (audio) currentTime.value = audio.currentTime }
+const onTimeUpdate = () => {
+  if (!audio) return
+  updateActiveIndex(audio.currentTime)
+  if (lyricsMode.value === 'drawer') currentTime.value = audio.currentTime
+}
 const onDurationChange = () => {
   if (!audio) return
   if (Number.isFinite(audio.duration)) duration.value = audio.duration
@@ -355,9 +377,11 @@ const onError = (e: Event) => {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && lyricsMode.value === 'drawer') {
-    lyricsMode.value = 'pill'
-  }
+  if (event.key !== 'Escape' || lyricsMode.value !== 'drawer') return
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const target = event.target as HTMLElement | null
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
+  lyricsMode.value = 'pill'
 }
 
 onMounted(() => {
@@ -457,6 +481,7 @@ function seekTo(time: number) {
     pendingSeekTime = null
     audio.currentTime = time
     currentTime.value = time
+    updateActiveIndex(time)
     if (audio.paused) startPlayback()
   } else {
     pendingSeekTime = time
@@ -471,6 +496,7 @@ function onSeekInput(event: Event) {
   if (!Number.isFinite(value)) return
   audio.currentTime = value
   currentTime.value = value
+  updateActiveIndex(value)
 }
 
 function applyAudioVolume() {

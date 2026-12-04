@@ -9,14 +9,14 @@
       <div v-if="uv !== null" class="stat-card" :style="{ animationDelay: '0ms' }">
         <div class="stat-label">👥 访问会话</div>
         <div class="stat-value">
-          {{ fmtNum(uvDisplay) }}
+          {{ fmtNum(prefersReducedMotion ? uv! : uvDisplay) }}
           <span class="stat-unit">次</span>
         </div>
       </div>
       <div v-if="pv !== null" class="stat-card" :style="{ animationDelay: '80ms' }">
         <div class="stat-label">👁️ 访问次数</div>
         <div class="stat-value">
-          {{ fmtNum(pvDisplay) }}
+          {{ fmtNum(prefersReducedMotion ? pv! : pvDisplay) }}
           <span class="stat-unit">次</span>
         </div>
       </div>
@@ -25,7 +25,7 @@
       <div class="stat-card" :style="{ animationDelay: '160ms' }">
         <div class="stat-label">📝 本站总字数</div>
         <div class="stat-value">
-          {{ fmtNum(wordsDisplay) }}
+          {{ fmtNum(prefersReducedMotion ? stats.totalWords : wordsDisplay) }}
           <span class="stat-unit">字</span>
         </div>
       </div>
@@ -34,7 +34,7 @@
       <div class="stat-card" :style="{ animationDelay: '240ms' }">
         <div class="stat-label">⏳ 已运行时间</div>
         <div class="stat-value">
-          {{ runDaysDisplay }}
+          {{ prefersReducedMotion ? stats.runDays : runDaysDisplay }}
           <span class="stat-unit">天</span>
         </div>
       </div>
@@ -51,7 +51,7 @@
       <div class="stat-card" :style="{ animationDelay: '400ms' }">
         <div class="stat-label">📅 近一月新增</div>
         <div class="stat-value">
-          {{ monthNewDisplay }}
+          {{ prefersReducedMotion ? stats.monthNew : monthNewDisplay }}
           <span class="stat-unit">篇</span>
         </div>
       </div>
@@ -60,7 +60,7 @@
       <div class="stat-card" :style="{ animationDelay: '480ms' }">
         <div class="stat-label">📆 近一周新增</div>
         <div class="stat-value">
-          {{ weekNewDisplay }}
+          {{ prefersReducedMotion ? stats.weekNew : weekNewDisplay }}
           <span class="stat-unit">篇</span>
         </div>
       </div>
@@ -69,7 +69,7 @@
       <div class="stat-card" :style="{ animationDelay: '560ms' }">
         <div class="stat-label">🚀 项目数量</div>
         <div class="stat-value">
-          {{ projectCountDisplay }}
+          {{ prefersReducedMotion ? stats.projectCount : projectCountDisplay }}
           <span class="stat-unit">个</span>
         </div>
       </div>
@@ -78,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 // @ts-expect-error VitePress 在构建时注入 data 导出，.mjs 源文件里没有这个具名导出。
 import { data as stats } from '../../site.data.mjs'
 import { useVisitorCounter } from '../composables/useVisitorCounter'
@@ -103,6 +103,13 @@ const runDaysDisplay = useCountUp(runDaysRef, 1000, true, statsSection)
 const monthNewDisplay = useCountUp(monthNewRef, 800, true, statsSection)
 const weekNewDisplay = useCountUp(weekNewRef, 800, true, statsSection)
 const projectCountDisplay = useCountUp(projectCountRef, 800, true, statsSection)
+
+// prefers-reduced-motion: skip count-up entirely, show final values
+const prefersReducedMotion = ref(false)
+onMounted(() => {
+  prefersReducedMotion.value =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+})
 
 function fmtNum(n: number) {
   return n.toLocaleString('zh-CN')
