@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
 import { katex } from '@mdit/plugin-katex'
 import { SITE, absoluteAsset, absoluteUrl, toSocialImage } from './site.constants.mjs'
@@ -416,6 +417,18 @@ export default defineConfig({
 
   // Vite 配置
   vite: {
+    resolve: {
+      alias: {
+        // VitePress 的 VPNavBarSearch.vue 无条件 import '@docsearch/css'，但本站
+        // 用 search.provider: 'local'，Algolia 弹窗（VPAlgoliaSearchBox）永不渲染。
+        // 官方样式表 13.7 KB 里九成是 Modal/Dropdown/Hit 的死规则，这里换成只保留
+        // 顶栏搜索按钮所需部分的精简样式（见 theme/styles/nav-search-button.css）。
+        '@docsearch/css': path.join(
+          path.dirname(fileURLToPath(import.meta.url)),
+          'theme/styles/nav-search-button.css',
+        ),
+      },
+    },
     server: {
       host: '127.0.0.1',
       strictPort: true,
