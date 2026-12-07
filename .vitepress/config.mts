@@ -30,6 +30,8 @@ const SCOPED_DOC_COMPONENTS = [
   'DerivativeIntegralVisual',
   'OdeDecisionTree',
   'OdeIntegralCurves',
+  'DpDecisionTree',
+  'ConjugationTrainer',
   'MathShowcase',
   'ExampleBox',
   'ExampleSolution',
@@ -467,7 +469,7 @@ export default defineConfig({
       },
     },
     build: {
-      chunkSizeWarningLimit: 650,
+      chunkSizeWarningLimit: 750,
       rollupOptions: {
         output: {
           manualChunks(id) {

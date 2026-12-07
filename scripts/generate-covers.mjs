@@ -176,6 +176,27 @@ const COVERS = [
     gradient: ['#0f766e', '#1e1b4b'],
     decor: decorIndieProduct,
   },
+  {
+    slug: 'dynamic-programming-guide',
+    title: '动态规划（DP）从入门到竞赛实战',
+    subtitle: 'C++ · 算法 · 动态规划',
+    gradient: ['#4338ca', '#1e1b4b'],
+    decor: decorDpGrid,
+  },
+  {
+    slug: 'probability-statistics-basics',
+    title: '概率论与数理统计核心讲义',
+    subtitle: '高等数学 · 概率统计 · 日本留学',
+    gradient: ['#0369a1', '#172554'],
+    decor: decorBellCurve,
+  },
+  {
+    slug: 'kyoto-animation-and-girls-band-gravity',
+    title: '在日常微光与重力青春之间',
+    subtitle: 'ACGN · 京都动画 · 随笔',
+    gradient: ['#be185d', '#31102f'],
+    decor: decorSakuraMusic,
+  },
 ]
 
 const AUTO_PALETTES = [
@@ -208,8 +229,11 @@ function inferDecor(title, tags) {
     [/高精度|bigint/, decorBigint],
     [/数据结构|并查集|树/, decorTree],
     [/矩阵|线性代数/, decorMatrix],
+    [/概率|统计|贝叶斯|似然/, decorBellCurve],
+    [/动态规划|\bdp\b|背包/, decorDpGrid],
     [/微分方程|ode/, decorOdeCurves],
     [/高数|数学|微积分/, decorIntegral],
+    [/京阿尼|京都动画|乐队|acgn|动画|追番/, decorSakuraMusic],
     [/留学|修士|日本申请/, decorToriiCampus],
     [/日语|假名|jlpt|n1|n2/, decorJapanese],
     [/英语|六级|四级|cet/, decorEnglishCet],
@@ -658,6 +682,90 @@ function decorIndieProduct() {
   <rect x="956" y="284" width="126" height="62" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
   <text x="1019" y="311" font-size="13" fill="rgba(255,255,255,0.78)" font-family="'Fira Code',monospace" text-anchor="middle">SOLO STACK</text>
   <text x="1019" y="334" font-size="17" font-weight="800" fill="#fff" font-family="'Fira Code',monospace" text-anchor="middle">2 WEEKS</text>
+  `
+}
+
+/** 动态规划：状态转移网格 + 最优决策路径 */
+function decorDpGrid() {
+  const cells = []
+  const highlights = new Set(['0,0', '0,1', '1,1', '1,2', '2,2', '2,3'])
+  const vals = [
+    ['0', '2', '5', '5'],
+    ['0', '3', '7', '9'],
+    ['0', '4', '8', '13'],
+  ]
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 4; c++) {
+      const x = 830 + c * 62
+      const y = 148 + r * 58
+      const active = highlights.has(`${r},${c}`)
+      const fill = active ? 'rgba(255,215,0,0.26)' : 'rgba(255,255,255,0.14)'
+      const stroke = active ? '#ffd700' : 'rgba(255,255,255,0.42)'
+      cells.push(`<rect x="${x}" y="${y}" width="54" height="48" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.2 : 1.4}"/>`)
+      cells.push(`<text x="${x + 27}" y="${y + 31}" font-size="18" font-weight="700" fill="${active ? '#fff' : 'rgba(255,255,255,0.78)'}" font-family="'Fira Code',monospace" text-anchor="middle">${vals[r][c]}</text>`)
+    }
+  }
+  return `
+  <text x="950" y="122" font-size="18" font-weight="700" fill="rgba(255,255,255,0.88)" font-family="'Fira Code',monospace" text-anchor="middle">dp[i][j] = max(dp[i-1][j], ...)</text>
+  ${cells.join('\n  ')}
+  <path d="M 857 172 L 919 172 L 919 230 L 981 230 L 981 288 L 1043 288" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <text x="950" y="348" font-size="14" font-weight="700" letter-spacing="1.5" fill="rgba(255,255,255,0.82)" font-family="'Fira Code',monospace" text-anchor="middle">STATE · TRANSITION · OPTIMAL</text>
+  `
+}
+
+/** 概率统计：正态高斯分布曲线 + 置信阴影 + 贝叶斯公式 */
+function decorBellCurve() {
+  const pts = []
+  const shadePts = ['M 875.0 296.0']
+  for (let i = 0; i <= 32; i++) {
+    const x = 825 + (250 * i) / 32
+    const z = (x - 950) / 46
+    const y = 296 - 132 * Math.exp(-0.5 * z * z)
+    pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
+    if (x >= 875 && x <= 1025) {
+      shadePts.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`)
+    }
+  }
+  shadePts.push('L 1025.0 296.0 Z')
+  return `
+  <text x="950" y="122" font-size="21" font-style="italic" fill="rgba(255,255,255,0.9)" font-family="serif" text-anchor="middle">P(B | A) = P(A | B) P(B) / P(A)</text>
+  <path d="${shadePts.join(' ')}" fill="rgba(255,215,0,0.22)"/>
+  <line x1="818" y1="296" x2="1082" y2="296" stroke="rgba(255,255,255,0.5)" stroke-width="1.6"/>
+  <line x1="950" y1="150" x2="950" y2="304" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="${pts.join(' ')}" fill="none" stroke="#ffd700" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="950" y="322" font-size="15" fill="rgba(255,255,255,0.86)" font-family="serif" font-style="italic" text-anchor="middle">μ</text>
+  <text x="896" y="322" font-size="13" fill="rgba(255,255,255,0.7)" font-family="serif" font-style="italic" text-anchor="middle">μ−σ</text>
+  <text x="1004" y="322" font-size="13" fill="rgba(255,255,255,0.7)" font-family="serif" font-style="italic" text-anchor="middle">μ+σ</text>
+  <text x="950" y="352" font-size="13" font-weight="700" letter-spacing="1.8" fill="rgba(255,255,255,0.8)" font-family="'Fira Code',monospace" text-anchor="middle">BAYES · GAUSSIAN · MLE</text>
+  `
+}
+
+/** 京阿尼与少女乐队：胶片取景框 + 旋律五线谱 + 樱花 */
+function decorSakuraMusic() {
+  const staffLines = [0, 1, 2, 3, 4]
+    .map((i) => `<line x1="822" y1="${214 + i * 11}" x2="1078" y2="${214 + i * 11}" stroke="rgba(255,255,255,0.34)" stroke-width="1.3"/>`)
+    .join('\n  ')
+  return `
+  <!-- 取景框四角 -->
+  <path d="M 824 134 L 824 114 L 846 114 M 1054 114 L 1076 114 L 1076 134 M 824 302 L 824 322 L 846 322 M 1054 322 L 1076 322 L 1076 302" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="950" y="142" font-size="13" font-weight="700" letter-spacing="2.5" fill="rgba(255,255,255,0.78)" font-family="'Fira Code',monospace" text-anchor="middle">REC · 24 FPS · YOUTH</text>
+  ${staffLines}
+  <!-- 旋律曲线与音符 -->
+  <path d="M 826 248 Q 888 192 950 232 T 1074 206" fill="none" stroke="#ffd700" stroke-width="2.6" stroke-linecap="round"/>
+  <g fill="#fff">
+    <ellipse cx="876" cy="236" rx="7.5" ry="5.5" transform="rotate(-18 876 236)"/>
+    <line x1="882" y1="235" x2="882" y2="198" stroke="#fff" stroke-width="2.2"/>
+    <ellipse cx="944" cy="225" rx="7.5" ry="5.5" transform="rotate(-18 944 225)"/>
+    <line x1="950" y1="224" x2="950" y2="186" stroke="#fff" stroke-width="2.2"/>
+    <line x1="882" y1="198" x2="950" y2="186" stroke="#fff" stroke-width="3.2"/>
+    <ellipse cx="1018" cy="214" rx="7.5" ry="5.5" fill="#ffd700" transform="rotate(-18 1018 214)"/>
+    <line x1="1024" y1="213" x2="1024" y2="176" stroke="#ffd700" stroke-width="2.2"/>
+  </g>
+  ${sakuraPetal(850, 168, 24, -22)}
+  ${sakuraPetal(1046, 160, 22, 28)}
+  ${sakuraPetal(912, 290, 20, 42)}
+  ${sakuraPetal(1038, 286, 25, -14)}
+  <text x="950" y="352" font-size="13" font-weight="700" letter-spacing="2" fill="rgba(255,255,255,0.82)" font-family="'Fira Code',monospace" text-anchor="middle">KYOANI · GIRLS BAND · ESSAY</text>
   `
 }
 

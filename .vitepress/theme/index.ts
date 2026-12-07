@@ -75,6 +75,8 @@ const ExampleSolution = defineAsyncComponent(() => import('./components/ExampleS
 const StepCards = defineAsyncComponent(() => import('./components/StepCards.vue'))
 const StepCard = defineAsyncComponent(() => import('./components/StepCard.vue'))
 const QuizPanel = defineAsyncComponent(() => import('./components/QuizPanel.vue'))
+const DpDecisionTree = defineAsyncComponent(() => import('./components/DpDecisionTree.vue'))
+const ConjugationTrainer = defineAsyncComponent(() => import('./components/ConjugationTrainer.vue'))
 
 export default {
   extends: DefaultTheme,
@@ -98,5 +100,7 @@ export default {
     app.component('OdeIntegralCurves', OdeIntegralCurves)
     app.component('CalculusMethodTree', CalculusMethodTree)
     app.component('DerivativeIntegralVisual', DerivativeIntegralVisual)
+    app.component('DpDecisionTree', DpDecisionTree)
+    app.component('ConjugationTrainer', ConjugationTrainer)
   },
 }

@@ -11,7 +11,7 @@ layout: doc
 ::: tip 直接进入，不用去“文章”列表里找
 
 - [三卷总目录：标日同步语法与词汇手册](./standard-japanese/)
-- [入门必读：动词与形容词分类及变形总览](./standard-japanese/conjugation-guide)
+- [入门必读：动词与形容词分类及变形总览（含互动变形练习器）](./standard-japanese/conjugation-guide)
 - [第一卷：初级篇（第 1～48 课）](./standard-japanese/elementary)
 - [第二卷：中级篇（第 1～32 课）](./standard-japanese/intermediate)
 - [第三卷：高级篇（第 1～24 课）](./standard-japanese/advanced)
@@ -46,9 +46,10 @@ layout: doc
 ### 第三阶段：提升（大二计划中）
 
 - 图论：最短路、最小生成树、拓扑排序
-- 动态规划专题：背包、区间DP、树形DP
+- 动态规划专题：[背包、区间 DP、树形 DP 核心讲义](/posts/dynamic-programming-guide)
+- 数理基础进阶：[微积分](/posts/calculus-basics) · [常微分方程](/posts/differential-equations-basics) · [矩阵入门](/posts/matrix-basics) · [概率论与数理统计](/posts/probability-statistics-basics)
 - 字符串：KMP、Trie、AC 自动机
-- 目标：蓝桥杯省一 → 国赛
+- 目标：蓝桥杯省一 → 国赛 → 日本情报理工修士院试
 
 ---
 

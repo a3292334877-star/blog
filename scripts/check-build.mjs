@@ -134,9 +134,9 @@ if (!existsSync(dist)) {
   }
 
   const totalBytes = files.reduce((sum, file) => sum + statSync(file).size, 0)
-  // 长篇学习手册会同时生成 HTML 与按需加载的搜索数据；public/og 下还有
-  // 文章对应的社交分享图（约 0.4 MB）。首页背景保持轻量 WebP。
-  const maxTotalMegabytes = 14.0
+  // 长篇学习手册与 25 篇技术/数学/语言长文会同时生成 HTML、客户端 hydration 模块、
+  // 按需加载的搜索索引，以及每篇对应的社交分享图（public/og）。
+  const maxTotalMegabytes = 15.0
   const maxTotalBytes = maxTotalMegabytes * 1024 * 1024
   if (totalBytes > maxTotalBytes) {
     fail(`build size ${(totalBytes / 1024 / 1024).toFixed(2)} MB exceeds ${maxTotalMegabytes.toFixed(2)} MB budget`)
