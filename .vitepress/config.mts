@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
@@ -24,31 +25,62 @@ function shortenNavTitle(title: string, maxLength = 24): string {
     : title
 }
 
-const MATH_POST_PAGES = new Set([
-  'posts/calculus-basics.md',
-  'posts/differential-equations-basics.md',
-])
-const STEP_CARD_PAGES = new Set([
-  ...MATH_POST_PAGES,
-  'posts/japan-master-application.md',
-])
-const QUIZ_PANEL_PAGES = new Set([
-  ...STEP_CARD_PAGES,
-  'posts/cet6-practical-guide.md',
-  'posts/cpp-tutorial.md',
-  'posts/japanese-grammar-watershed.md',
-  'posts/ruankao-intermediate-guide.md',
-])
+const SCOPED_DOC_COMPONENTS = [
+  'CalculusMethodTree',
+  'DerivativeIntegralVisual',
+  'OdeDecisionTree',
+  'OdeIntegralCurves',
+  'MathShowcase',
+  'ExampleBox',
+  'ExampleSolution',
+  'StepCards',
+  'StepCard',
+  'QuizPanel',
+] as const
 
-const NO_COMMENT_PAGES = new Set([
-  'index.md',
-  '404.md',
-  'posts/index.md',
-  'tags/index.md',
-  'friends/index.md',
-  'about/index.md',
-  'projects/index.md',
-])
+/**
+ * 构建期自动扫描全部 Markdown 页面：
+ * 1. 记录哪些页面实际引用了教学/交互异步组件，自动生成 modulepreload 白名单；
+ * 2. 记录哪些页面关闭了评论（comments: false），避免无评论页预加载 GiscusComment。
+ * 这样新增文章使用 <QuizPanel> / <StepCards> 等组件时无需再手工维护页面列表。
+ */
+function scanMarkdownCapabilities(rootDir: string) {
+  const componentPages = new Map<string, Set<string>>(
+    SCOPED_DOC_COMPONENTS.map((name) => [name, new Set<string>()]),
+  )
+  const noCommentPages = new Set<string>(['index.md', '404.md'])
+  const skipDirs = new Set(['node_modules', '.git', '.vitepress', 'public', '.github', '.claude', 'scripts', 'tests', 'supabase'])
+
+  function walk(dir: string) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!skipDirs.has(entry.name)) walk(path.join(dir, entry.name))
+        continue
+      }
+      if (!entry.name.endsWith('.md')) continue
+      if (entry.name === 'README.md' || entry.name === 'AGENTS.md' || entry.name === 'CODEX-HANDOFF.md') continue
+      const fullPath = path.join(dir, entry.name)
+      const relPath = path.relative(rootDir, fullPath).replaceAll('\\', '/')
+      const raw = fs.readFileSync(fullPath, 'utf8')
+      const { data, content } = matter(raw)
+      if (data.comments === false || data.layout === 'home' || data.layout === 'page') {
+        noCommentPages.add(relPath)
+      }
+      const cleanBody = stripCodeBlocks(content)
+      for (const comp of SCOPED_DOC_COMPONENTS) {
+        if (new RegExp(`<${comp}\\b`).test(cleanBody)) {
+          componentPages.get(comp)!.add(relPath)
+        }
+      }
+    }
+  }
+
+  walk(rootDir)
+  return { componentPages, noCommentPages }
+}
+
+const { componentPages: COMPONENT_PAGES, noCommentPages: NO_COMMENT_PAGES } =
+  scanMarkdownCapabilities(process.cwd())
 
 /** 仅在特定页面使用的异步组件 chunk，避免在全站所有页面提前 modulepreload。 */
 const SCOPED_PRELOAD_CHUNKS: Record<string, (page: string) => boolean> = {
@@ -71,16 +103,9 @@ const SCOPED_PRELOAD_CHUNKS: Record<string, (page: string) => boolean> = {
   FriendLinks: (page) => page === 'friends/index.md',
   AnimeList: (page) => page === 'anime/index.md',
   ShuoshuoTimeline: (page) => page === 'shuoshuo/index.md',
-  CalculusMethodTree: (page) => page === 'posts/calculus-basics.md',
-  DerivativeIntegralVisual: (page) => page === 'posts/calculus-basics.md',
-  OdeDecisionTree: (page) => page === 'posts/differential-equations-basics.md',
-  OdeIntegralCurves: (page) => page === 'posts/differential-equations-basics.md',
-  MathShowcase: (page) => MATH_POST_PAGES.has(page),
-  ExampleBox: (page) => MATH_POST_PAGES.has(page),
-  ExampleSolution: (page) => MATH_POST_PAGES.has(page),
-  StepCards: (page) => STEP_CARD_PAGES.has(page),
-  StepCard: (page) => STEP_CARD_PAGES.has(page),
-  QuizPanel: (page) => QUIZ_PANEL_PAGES.has(page),
+  ...Object.fromEntries(
+    SCOPED_DOC_COMPONENTS.map((comp) => [comp, (page: string) => COMPONENT_PAGES.get(comp)!.has(page)]),
+  ),
   MusicPlayer: () => false,
   'medium-zoom': () => false,
   VPLocalSearchBox: () => false,
@@ -200,8 +225,13 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', type: 'image/webp', href: `${SITE.base}avatar.webp` }],
+    ['link', { rel: 'manifest', href: `${SITE.base}manifest.webmanifest` }],
+    ['link', { rel: 'apple-touch-icon', href: `${SITE.base}icons/apple-touch-icon.png` }],
     ['link', { rel: 'alternate', type: 'application/atom+xml', title: `${SITE.title} RSS`, href: `${SITE.base}feed.xml` }],
-    ['meta', { name: 'theme-color', content: '#e4596f' }],
+    ['meta', { name: 'theme-color', content: '#c13f57' }],
+    ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
+    ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
+    ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }],
     ['meta', { name: 'robots', content: 'index, follow' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: SITE.title }],

@@ -32,6 +32,8 @@ if (!existsSync(dist)) {
     const homepage = readFileSync(homepagePath, 'utf8')
     const requiredFragments = [
       `<link rel="canonical" href="${SITE_URL}/">`,
+      '<link rel="manifest" href="/manifest.webmanifest">',
+      '<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">',
       `<meta property="og:url" content="${SITE_URL}/">`,
       `<meta property="og:image" content="${SITE_URL}/avatar.webp">`,
       '<script type="application/ld+json">',

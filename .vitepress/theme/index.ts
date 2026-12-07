@@ -1,8 +1,44 @@
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { createVNode, defineAsyncComponent, render } from 'vue'
+import { withBase } from 'vitepress'
+import { defineAsyncComponent } from 'vue'
 import Layout from './Layout.vue'
-import PwaManager from './components/PwaManager.vue'
 import './custom.css'
+
+let swRegisterScheduled = false
+
+function registerMainServiceWorker(): void {
+  if (swRegisterScheduled || !import.meta.env.PROD) return
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return
+  // 本地 preview 也是生产模式，但注册 SW 会缓存本地资源、干扰调试。
+  const host = window.location.hostname
+  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return
+
+  swRegisterScheduled = true
+  const start = async () => {
+    try {
+      const reg = await navigator.serviceWorker.register(withBase('/sw.js'), {
+        scope: withBase('/'),
+      })
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing
+        worker?.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            console.info('[pwa] 新版本已就绪，刷新页面即可更新')
+          }
+        })
+      })
+    } catch (err) {
+      console.warn('[pwa] Service Worker 注册失败：', err)
+    }
+  }
+
+  // 等页面首屏资源加载完毕后再注册 SW，避免预缓存与首屏关键资源争抢带宽。
+  if (document.readyState === 'complete') {
+    void start()
+  } else {
+    window.addEventListener('load', () => { void start() }, { once: true })
+  }
+}
 
 // 部署后旧页面仍在引用上一版的懒加载 chunk，文件名 hash 已变、旧文件被清理，
 // 此时点击搜索等异步组件只会静默失败。捕获 Vite 的预加载错误后自动刷新一次，
@@ -44,25 +80,7 @@ export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
-    // PWA：把 PwaManager 渲染到独立的容器节点上（主 app 已由 VitePress 挂载，
-    // 不能再次调用 app.mount）。组件内部在 onMounted 里注入 manifest 头部标签
-    // 并注册 /sw.js，这里只需保证它在客户端被渲染一次。
-    if (typeof document !== 'undefined') {
-      const mountPwa = (): void => {
-        // HMR / 重复执行 enhanceApp 时避免重复挂载。
-        if (document.querySelector('[data-pwa-root]')) return
-        const container = document.createElement('div')
-        container.setAttribute('data-pwa-root', '')
-        document.body.appendChild(container)
-        render(createVNode(PwaManager), container)
-      }
-      // enhanceApp 在挂载前执行；等微任务/首帧后再渲染，确保不影响 SSR 水合。
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => mountPwa(), { once: true })
-      } else {
-        Promise.resolve().then(mountPwa)
-      }
-    }
+    registerMainServiceWorker()
 
     app.component('BlogList', BlogList)
     app.component('BlogTimeline', BlogTimeline)

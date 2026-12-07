@@ -169,6 +169,13 @@ const COVERS = [
     gradient: ['#b45309', '#451a03'],
     decor: decorEnglishCet,
   },
+  {
+    slug: 'app-ideas-worth-building',
+    title: '独立开发者该做什么产品',
+    subtitle: '独立开发 · 产品设计 · 方法论',
+    gradient: ['#0f766e', '#1e1b4b'],
+    decor: decorIndieProduct,
+  },
 ]
 
 const AUTO_PALETTES = [
@@ -206,6 +213,7 @@ function inferDecor(title, tags) {
     [/留学|修士|日本申请/, decorToriiCampus],
     [/日语|假名|jlpt|n1|n2/, decorJapanese],
     [/英语|六级|四级|cet/, decorEnglishCet],
+    [/独立开发|产品|mvp|saas|变现/, decorIndieProduct],
     [/java/, decorCoffee],
     [/c\+\+/, decorCpp],
     [/c语言|编程|代码|算法/, decorCodeWindow],
@@ -629,6 +637,30 @@ function decorEnglishCet() {
   `
 }
 
+/** 独立开发产品：需求验证卡片 + 增长折线 + MVP 标签 */
+function decorIndieProduct() {
+  return `
+  <rect x="816" y="108" width="266" height="156" rx="18" fill="rgba(15,23,42,0.36)" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
+  <circle cx="840" cy="130" r="5" fill="#ff5f56"/>
+  <circle cx="858" cy="130" r="5" fill="#ffbd2e"/>
+  <circle cx="876" cy="130" r="5" fill="#27c93f"/>
+  <text x="1062" y="135" font-size="12" font-weight="700" fill="rgba(255,255,255,0.7)" font-family="'Fira Code',monospace" text-anchor="end">MVP · VALIDATION</text>
+  <line x1="836" y1="236" x2="1062" y2="236" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+  <path d="M 842 226 L 888 216 L 934 196 L 980 184 L 1024 156 L 1056 144 L 1056 236 L 842 236 Z" fill="rgba(255,215,0,0.16)"/>
+  <path d="M 842 226 L 888 216 L 934 196 L 980 184 L 1024 156 L 1056 144" fill="none" stroke="#ffd700" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="934" cy="196" r="4.5" fill="#fff"/>
+  <circle cx="1024" cy="156" r="4.5" fill="#fff"/>
+  <circle cx="1056" cy="144" r="5.5" fill="#ffd700" stroke="#fff" stroke-width="1.5"/>
+  <text x="844" y="170" font-size="15" font-weight="700" fill="#fff" font-family="'Fira Code',monospace">LTV &gt; CAC</text>
+  <rect x="818" y="284" width="124" height="62" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
+  <text x="880" y="311" font-size="13" fill="rgba(255,255,255,0.78)" font-family="'Fira Code',monospace" text-anchor="middle">FIRST SALE</text>
+  <text x="880" y="334" font-size="18" font-weight="800" fill="#ffd700" font-family="'Fira Code',monospace" text-anchor="middle">PMF ✓</text>
+  <rect x="956" y="284" width="126" height="62" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
+  <text x="1019" y="311" font-size="13" fill="rgba(255,255,255,0.78)" font-family="'Fira Code',monospace" text-anchor="middle">SOLO STACK</text>
+  <text x="1019" y="334" font-size="17" font-weight="800" fill="#fff" font-family="'Fira Code',monospace" text-anchor="middle">2 WEEKS</text>
+  `
+}
+
 // ============================================================
 // 工具：单片樱花花瓣
 // ============================================================
@@ -753,19 +785,20 @@ function makeSvg({ title, subtitle, gradient, decor, date, issue }) {
 function main() {
   if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true })
 
-  const scriptMtime = statSync(new URL(import.meta.url)).mtimeMs
   const configs = loadCoverConfigs()
   let generated = 0
   let skipped = 0
 
   for (const cfg of configs) {
     const file = path.join(OUT_DIR, `${cfg.slug}.svg`)
-    const newestInput = Math.max(scriptMtime, cfg.sourceMtime)
-    if (existsSync(file) && statSync(file).mtimeMs >= newestInput) {
+    const nextSvg = makeSvg(cfg)
+    // 按生成内容比对而非脚本 mtime：修改封面脚本新增单篇主题时，
+    // 其余 20+ 张内容未变的封面与对应的 WebP 分享图不会被无谓重写。
+    if (existsSync(file) && readFileSync(file, 'utf8') === nextSvg) {
       skipped++
       continue
     }
-    writeFileSync(file, makeSvg(cfg), 'utf8')
+    writeFileSync(file, nextSvg, 'utf8')
     generated++
   }
   console.log(`  ✓ 封面生成完成 v3: ${generated} 张更新, ${skipped} 张跳过 (共 ${configs.length} 张)`)

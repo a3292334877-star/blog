@@ -1,5 +1,5 @@
 // 缓存版本随发布提升：activate 时清掉旧缓存，保证静态资源及时更新。
-const CACHE = "qingyi-static-v5";
+const CACHE = "qingyi-static-v6";
 const SHELL = [
   "/translate/",
   "/translate/index.html",
@@ -62,7 +62,9 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(event.request).then((cached) => {
           if (cached) return cached;
-          if (event.request.mode === "navigate") return caches.match("/translate/");
+          if (event.request.mode === "navigate") {
+            return caches.match("/translate/").then((shell) => shell || Response.error());
+          }
           return Response.error();
         })
       )

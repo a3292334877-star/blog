@@ -2,8 +2,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#475569"/>
-      <stop offset="1" stop-color="#0f172a"/>
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
     </linearGradient>
     <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#050816" stop-opacity="0.34"/>
@@ -37,29 +37,24 @@
 
   <rect x="760" y="76" width="368" height="440" rx="32" fill="#fff" opacity="0.09" stroke="#fff" stroke-opacity="0.28"/>
   <g clip-path="url(#art-clip)" transform="translate(-10 28) scale(0.96)">
-  <!-- 地球：蓝绿圆 -->
-  <circle cx="940" cy="220" r="95" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
-  <!-- 经纬线 -->
-  <ellipse cx="940" cy="220" rx="95" ry="38" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-  <ellipse cx="940" cy="220" rx="95" ry="70" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
-  <line x1="845" y1="220" x2="1035" y2="220" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-  <line x1="940" y1="125" x2="940" y2="315" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-  <!-- 简化大陆 -->
-  <path d="M 905 190 Q 925 175 950 185 Q 970 195 965 215 Q 945 225 920 220 Z" fill="rgba(255,255,255,0.35)"/>
-  <path d="M 960 235 Q 985 240 990 260 Q 980 275 965 265 Z" fill="rgba(255,255,255,0.30)"/>
-  <!-- 樱花花瓣环绕 -->
-  <g transform="translate(820 130) rotate(-20) scale(0.87)">
-    <path d="M 0 -14 C 5 -12 7 -6 3 -2 C 6 0 7 3 2 4 C 4 7 1 11 -4 8 C -2 11 -7 11 -7 5 C -10 7 -13 3 -9 -1 C -13 -4 -10 -11 -5 -8 C -7 -12 -1 -14 0 -14 Z" fill="rgba(255,255,255,0.85)"/>
-  </g>
-  <g transform="translate(1050 160) rotate(35) scale(0.73)">
-    <path d="M 0 -14 C 5 -12 7 -6 3 -2 C 6 0 7 3 2 4 C 4 7 1 11 -4 8 C -2 11 -7 11 -7 5 C -10 7 -13 3 -9 -1 C -13 -4 -10 -11 -5 -8 C -7 -12 -1 -14 0 -14 Z" fill="rgba(255,255,255,0.85)"/>
-  </g>
-  <g transform="translate(840 320) rotate(60) scale(0.67)">
-    <path d="M 0 -14 C 5 -12 7 -6 3 -2 C 6 0 7 3 2 4 C 4 7 1 11 -4 8 C -2 11 -7 11 -7 5 C -10 7 -13 3 -9 -1 C -13 -4 -10 -11 -5 -8 C -7 -12 -1 -14 0 -14 Z" fill="rgba(255,255,255,0.85)"/>
-  </g>
-  <g transform="translate(1060 310) rotate(-10) scale(0.80)">
-    <path d="M 0 -14 C 5 -12 7 -6 3 -2 C 6 0 7 3 2 4 C 4 7 1 11 -4 8 C -2 11 -7 11 -7 5 C -10 7 -13 3 -9 -1 C -13 -4 -10 -11 -5 -8 C -7 -12 -1 -14 0 -14 Z" fill="rgba(255,255,255,0.85)"/>
-  </g>
+  <rect x="816" y="108" width="266" height="156" rx="18" fill="rgba(15,23,42,0.36)" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
+  <circle cx="840" cy="130" r="5" fill="#ff5f56"/>
+  <circle cx="858" cy="130" r="5" fill="#ffbd2e"/>
+  <circle cx="876" cy="130" r="5" fill="#27c93f"/>
+  <text x="1062" y="135" font-size="12" font-weight="700" fill="rgba(255,255,255,0.7)" font-family="'Fira Code',monospace" text-anchor="end">MVP · VALIDATION</text>
+  <line x1="836" y1="236" x2="1062" y2="236" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+  <path d="M 842 226 L 888 216 L 934 196 L 980 184 L 1024 156 L 1056 144 L 1056 236 L 842 236 Z" fill="rgba(255,215,0,0.16)"/>
+  <path d="M 842 226 L 888 216 L 934 196 L 980 184 L 1024 156 L 1056 144" fill="none" stroke="#ffd700" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="934" cy="196" r="4.5" fill="#fff"/>
+  <circle cx="1024" cy="156" r="4.5" fill="#fff"/>
+  <circle cx="1056" cy="144" r="5.5" fill="#ffd700" stroke="#fff" stroke-width="1.5"/>
+  <text x="844" y="170" font-size="15" font-weight="700" fill="#fff" font-family="'Fira Code',monospace">LTV &gt; CAC</text>
+  <rect x="818" y="284" width="124" height="62" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
+  <text x="880" y="311" font-size="13" fill="rgba(255,255,255,0.78)" font-family="'Fira Code',monospace" text-anchor="middle">FIRST SALE</text>
+  <text x="880" y="334" font-size="18" font-weight="800" fill="#ffd700" font-family="'Fira Code',monospace" text-anchor="middle">PMF ✓</text>
+  <rect x="956" y="284" width="126" height="62" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
+  <text x="1019" y="311" font-size="13" fill="rgba(255,255,255,0.78)" font-family="'Fira Code',monospace" text-anchor="middle">SOLO STACK</text>
+  <text x="1019" y="334" font-size="17" font-weight="800" fill="#fff" font-family="'Fira Code',monospace" text-anchor="middle">2 WEEKS</text>
   </g>
   <text x="1102" y="492" text-anchor="end" font-size="13" letter-spacing="2" fill="#fff" opacity="0.58">VISUAL INDEX / 22</text>
 
